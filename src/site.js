@@ -21,7 +21,7 @@ export const topics = {
 
 const learn = 'https://dagaledattatray.github.io/';
 export const courses = [
-  { title: 'SQL', url: learn + 'sql.html', topic: 'data' },
+  { title: 'SQL', url: 'https://learn.dattatraydagale.com/sql/', topic: 'data' },
   { title: 'Python', url: learn + 'python.html', topic: 'data' },
   { title: 'Power BI', url: learn + 'powerbi.html', topic: 'data' },
   { title: 'Tableau', url: learn + 'tableau.html', topic: 'data' },

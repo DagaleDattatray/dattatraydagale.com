@@ -1,5 +1,5 @@
 [
-  { "id": "sql-cheat-sheet", "title": "SQL on one page", "text": "The 12 queries you'll use most, from picking columns to running totals, plus three mistakes that catch beginners.", "file": "sql-cheat-sheet.pdf", "topic": "data", "more": ["Take the free SQL course", "https://dagaledattatray.github.io/sql.html"] },
+  { "id": "sql-cheat-sheet", "title": "SQL on one page", "text": "The 12 queries you'll use most, from picking columns to running totals, plus three mistakes that catch beginners.", "file": "sql-cheat-sheet.pdf", "topic": "data", "more": ["Take the free SQL course", "https://learn.dattatraydagale.com/sql/"] },
   { "id": "automation-plan", "title": "One-page automation plan", "text": "Fill it in before you choose a tool. It shows you which step needs your approval and what happens when something breaks.", "file": "automation-plan.pdf", "topic": "automation", "more": ["Read the automation guide", "/automation/guide/"] },
   { "id": "monthly-budget", "title": "Monthly budget sheet", "text": "Type in what you planned and what you spent. It works out your totals, what's left and how much of your income went on needs, wants and savings.", "file": "monthly-budget.xlsx", "topic": "money" }
 ]
