@@ -121,11 +121,11 @@ import story from '../data/story.json';
   .on ol > li > div { width: 100%; }
   ul svg { width: 24px; height: 24px; fill: var(--ink); }
   @media (prefers-reduced-motion: no-preference) {
-    .on .now ul li { animation: pop .5s both cubic-bezier(.2, .9, .3, 1.2); } .on .now ul li:nth-child(2) { animation-delay: .14s; } .on .now ul li:nth-child(3) { animation-delay: .28s; }
+    .on .now ul li { animation: pop .5s both cubic-bezier(.2, .9, .3, 1.2); } .on .now ul li:nth-child(2) { animation-delay: .14s; } .on .now ul li:nth-child(3) { animation-delay: .28s; } .on .now ul li:nth-child(4) { animation-delay: .42s; } .on .now ul li:nth-child(5) { animation-delay: .56s; }
     .on .now ul svg { animation: spin .9s both cubic-bezier(.2, .9, .3, 1.2); }
   }
   @media (prefers-reduced-motion: reduce) { .year i, .on .panel, .on ol > li::before { transition: none; } }
-  @keyframes pop { from { transform: translateX(26px) scale(.96); } } @keyframes spin { from { transform: rotate(-160deg) scale(.4); } }
+  @keyframes pop { from { transform: translateX(-18px) scale(.96); } } @keyframes spin { from { transform: rotate(-160deg) scale(.4); } }
   @media (max-width: 860px) {
     .on .cols { grid-template-columns: minmax(0, 1fr); gap: 0; } .on .panel { z-index: 2; top: 0; height: 36vh; height: 36svh; min-height: 210px; margin-inline: calc(50% - 50vw); border-radius: 0; flex-direction: row; align-items: center; }
     canvas { position: absolute; inset: 0; height: 100%; } .year { position: relative; margin-left: 50%; flex: 0 0 47%; padding: 0; font-size: clamp(48px, 15.5vw, 110px); }

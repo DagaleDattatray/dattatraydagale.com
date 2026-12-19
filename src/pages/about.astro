@@ -4,7 +4,7 @@ import Base from '../layouts/Base.astro';
 import Timeline from '../components/Timeline.astro';
 import portrait from '../assets/portrait.jpg';
 import { links } from '../site.js';
-const person = { '@context': 'https://schema.org', '@type': 'ProfilePage', mainEntity: { '@type': 'Person', name: 'Dattatray Dagale', url: Astro.site, image: new URL('/portrait.jpg', Astro.site), jobTitle: 'Data Analyst', worksFor: { '@type': 'Organization', name: 'Morningstar' }, alumniOf: { '@type': 'CollegeOrUniversity', name: 'University of Mumbai' }, award: ['Star of the Quarter, Morningstar, Q3 2026', 'SPOT Award, Morningstar, June 2026', 'SPOT Award, Morningstar, April 2026', 'Champ Award, Atos, July 2023'], sameAs: [links.youtube, links.instagram, links.linkedin, links.x, links.github] } };
+const person = { '@context': 'https://schema.org', '@type': 'ProfilePage', mainEntity: { '@type': 'Person', name: 'Dattatray Dagale', url: Astro.site, image: new URL('/portrait.jpg', Astro.site), jobTitle: 'Data Analyst', worksFor: { '@type': 'Organization', name: 'Morningstar' }, alumniOf: { '@type': 'CollegeOrUniversity', name: 'University of Mumbai' }, award: ['SPOT Award, Morningstar, November 2026', 'SPOT Award, Morningstar, October 2026', 'Star of the Quarter, Morningstar, Q3 2026', 'SPOT Award, Morningstar, June 2026', 'SPOT Award, Morningstar, April 2026', 'Champ Award, Atos, July 2023'], sameAs: [links.youtube, links.instagram, links.linkedin, links.x, links.github] } };
 ---
 <Base title="About" description="Dattatray Dagale is a data analyst at Morningstar from Kalyan. The story so far: school in Keli, two economics degrees, finance, awards and this site.">
   <script is:inline slot="head" type="application/ld+json" set:html={JSON.stringify(person)} />
@@ -15,7 +15,7 @@ const person = { '@context': 'https://schema.org', '@type': 'ProfilePage', mainE
       <dl>
         <div><dt>Now</dt><dd>Data Analyst, Morningstar</dd></div>
         <div><dt>Studied</dt><dd>M.A. Business Economics, University of Mumbai</dd></div>
-        <div><dt>Recognised</dt><dd>Four awards at work since 2023</dd></div>
+        <div><dt>Recognised</dt><dd>Six awards at work since 2023</dd></div>
       </dl>
     </div>
     <Image src={portrait} alt="Dattatray Dagale in a dark blazer and glasses" width={840} loading="eager" fetchpriority="high" />
