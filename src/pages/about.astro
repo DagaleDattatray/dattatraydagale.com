@@ -1,24 +1,45 @@
 ---
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
+import Timeline from '../components/Timeline.astro';
 import portrait from '../assets/portrait.jpg';
 import { links } from '../site.js';
+const person = { '@context': 'https://schema.org', '@type': 'ProfilePage', mainEntity: { '@type': 'Person', name: 'Dattatray Dagale', url: Astro.site, image: new URL('/portrait.jpg', Astro.site), jobTitle: 'Data Analyst', worksFor: { '@type': 'Organization', name: 'Morningstar' }, alumniOf: { '@type': 'CollegeOrUniversity', name: 'University of Mumbai' }, award: ['Star of the Quarter, Morningstar, Q3 2026', 'SPOT Award, Morningstar, June 2026', 'SPOT Award, Morningstar, April 2026', 'Champ Award, Atos, July 2023'], sameAs: [links.youtube, links.instagram, links.linkedin, links.x, links.github] } };
 ---
-<Base title="About" description="Who Dattatray Dagale is: a data analyst from Kalyan with an M.A. in Business Economics who writes, teaches and makes videos.">
-  <div class="page">
-    <div class="head"><div><h1>Hi, I'm Dattatray.</h1><p class="intro">I'm a data analyst from Kalyan who writes, teaches and makes videos.</p></div><Image src={portrait} alt="Dattatray Dagale in a dark blazer and glasses" width={360} /></div>
-    <div class="prose">
-      <p>I studied economics, finishing with an M.A. in Business Economics from the University of Mumbai. Today I work with financial data, and I enjoy turning numbers into decisions.</p>
-      <p>I started my blog in 2021 to share what I was learning. Since then I've built free courses on SQL, Python, Power BI, Tableau, statistics and financial markets, and I now make YouTube videos too.</p>
-      <h2>Why this site exists</h2>
-      <p>This is where I publish my own work in my own words: what I tried, what the numbers said and what I'd do differently. I plan to keep it going for a long time.</p>
-      <p>I believe the Gītā and a good spreadsheet have something in common: both help you see clearly and act well.</p>
-      <h2>Where to start</h2>
-      <ul><li><a href="/articles/">Read my articles</a></li><li><a href={links.courses}>Take a free course</a></li><li><a href={links.youtube}>Watch my videos</a></li><li><a href="/contact/">Work with me</a></li></ul>
+<Base title="About" description="Dattatray Dagale is a data analyst at Morningstar from Kalyan. The story so far: school in Keli, two economics degrees, finance, awards and this site.">
+  <script is:inline slot="head" type="application/ld+json" set:html={JSON.stringify(person)} />
+  <section class="head wrap">
+    <div>
+      <h1>Hi, I'm Dattatray.</h1>
+      <p class="intro">I'm a data analyst from Kalyan who writes, teaches and makes videos. I studied economics, I work with financial data, and I like turning numbers into decisions.</p>
+      <dl>
+        <div><dt>Now</dt><dd>Data Analyst, Morningstar</dd></div>
+        <div><dt>Studied</dt><dd>M.A. Business Economics, University of Mumbai</dd></div>
+        <div><dt>Recognised</dt><dd>Four awards at work since 2023</dd></div>
+      </dl>
     </div>
+    <Image src={portrait} alt="Dattatray Dagale in a dark blazer and glasses" width={840} loading="eager" fetchpriority="high" />
+  </section>
+
+  <Timeline />
+
+  <div class="wrap grid">
+    <section class="why"><h2>Why this site exists</h2><p>This is where I publish my own work in my own words: what I tried, what the numbers said and what I'd do differently. I plan to keep it going for a long time.</p><p>I believe the Gītā and a good spreadsheet have something in common: both help you see clearly and act well.</p></section>
+    <section class="tools"><h2>What I work with</h2><p>Excel, SQL, Python, Power BI, Tableau and Bloomberg.</p><h2>Still learning</h2><ul><li>Google Data Analytics Professional Certificate <span>2026</span></li><li>Python, Kaggle <span>2026</span></li><li>Elements of AI, University of Helsinki <span>2020</span></li></ul></section>
+    <section class="next"><h2>Where to next?</h2><div><a class="btn" href="/articles/">Read my articles</a><a class="btn" href={links.courses}>Take a free course</a><a class="btn" href={links.youtube}>Watch my videos</a><a class="btn" href="/contact/">Work with me</a></div></section>
+    <p class="note">Everything on this site is my own view, not my employer's.</p>
   </div>
 </Base>
 <style>
-  .head { display: grid; grid-template-columns: minmax(0, 1fr) 220px; gap: 36px; align-items: center; margin-bottom: 36px; } .head img { width: 100%; height: auto; aspect-ratio: 4/5; object-fit: cover; border-radius: 22px; }
-  @media (max-width: 600px) { .head { grid-template-columns: minmax(0, 1fr); gap: 24px; } .head img { max-width: 240px; } }
+  .head { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 88px); align-items: center; padding-block: 28px clamp(32px, 4vw, 56px); }
+  .head img { width: 100%; height: auto; aspect-ratio: 4/5; max-height: 620px; object-fit: cover; object-position: 50% 20%; border-radius: 22px; }
+  h1 { font-size: clamp(44px, 6.2vw, 88px); } .intro { font-size: clamp(18px, 1.7vw, 22px); color: var(--soft); margin-top: 22px; max-width: 44ch; }
+  dl { margin: 32px 0 0; border-top: 2px solid var(--ink); } dl div { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 12px; padding: 13px 0; border-bottom: 1px solid var(--line); } dt { color: var(--soft); } dd { margin: 0; font-weight: 600; }
+  .grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 14px; padding-bottom: 40px; } section section, .grid section { border-radius: 22px; padding: clamp(24px, 3vw, 36px); }
+  .grid h2 { font-size: clamp(24px, 2.4vw, 32px); line-height: 1.15; letter-spacing: -.025em; font-weight: 800; } .grid p { font-size: 18px; margin-top: 12px; }
+  .why { grid-column: span 7; background: var(--yellow); } .tools { grid-column: span 5; background: var(--tile); } .tools h2 + ul { margin-top: 10px; } .tools p + h2 { margin-top: 28px; }
+  .tools ul { list-style: none; margin: 0; padding: 0; } .tools li { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-top: 1px solid var(--line); font-weight: 500; } .tools span { flex: none; color: var(--soft); }
+  .next { grid-column: span 12; background: var(--ink); color: #fff; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px; } .next div { display: flex; flex-wrap: wrap; gap: 10px; } .next .btn { background: #fff; color: var(--ink); } .next .btn:hover { background: var(--yellow); }
+  .grid .note { grid-column: span 12; font-size: 15px; color: var(--soft); }
+  @media (max-width: 860px) { .head { grid-template-columns: minmax(0, 1fr); } .head img { max-height: 440px; } .why, .tools { grid-column: span 12; } }
 </style>

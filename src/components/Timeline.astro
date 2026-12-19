@@ -1,0 +1,134 @@
+---
+// The animated timeline on the About page. The words live in src/data/story.json, oldest first.
+// "icon" must be one of the pictures drawn in the script below.
+import story from '../data/story.json';
+---
+<section class="story wrap" id="story" aria-labelledby="story-title">
+  <h2 id="story-title">How I got here</h2>
+  <div class="cols">
+    <div class="panel" aria-hidden="true">
+      <canvas></canvas>
+      <div class="year">{[...String(story[0].year)].map(d => <span style={`--d:${d}`}><i>{[...'0123456789'].map(n => <b>{n}</b>)}</i></span>)}</div>
+    </div>
+    <ol>
+      {story.map(s => <li data-year={s.year} data-icon={s.icon}>
+        <div>
+          <p class="when">{s.when}</p><h3>{s.title}</h3>{s.place && <p class="place">{s.place}</p>}
+          {s.text && <p class="text">{s.text}</p>}
+          {s.awards && <ul>{s.awards.map(([name, date]) => <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8l3.1 6.6 7.2.9-5.3 5 1.4 7.1L12 17.9l-6.4 3.5L7 14.3l-5.3-5 7.2-.9z"/></svg><b>{name}</b><span>{date}</span></li>)}</ul>}
+          {s.link && <a href={s.link[1]}>{s.link[0]}</a>}
+        </div>
+      </li>)}
+    </ol>
+  </div>
+</section>
+
+<script>
+  const root = document.getElementById('story')!, panel = root.querySelector<HTMLElement>('.panel')!, canvas = panel.querySelector('canvas')!;
+  const list = root.querySelector<HTMLElement>('ol')!, steps = [...root.querySelectorAll<HTMLElement>('ol > li')], wheels = [...root.querySelectorAll<HTMLElement>('.year span')];
+  const ctx = canvas.getContext('2d'), still = matchMedia('(prefers-reduced-motion: reduce)');
+  if (ctx) start(ctx);
+
+  async function start(ctx: CanvasRenderingContext2D) {
+    root.classList.add('on');
+    // Phones get fewer, larger digits, so they stay readable and smooth.
+    const G = innerWidth <= 860 ? 30 : 46, W = '#ffffff', Y = '#FFD43B';
+    type Pen = CanvasRenderingContext2D;
+    const poly = (c: Pen, p: number[], col = W) => { c.fillStyle = col; c.beginPath(); for (let i = 0; i < p.length; i += 2) c.lineTo(p[i], p[i + 1]); c.closePath(); c.fill(); };
+    const box = (c: Pen, x: number, y: number, w: number, h: number, r = 0, col = W) => { c.fillStyle = col; c.beginPath(); c.roundRect(x, y, w, h, r); c.fill(); };
+    const disc = (c: Pen, x: number, y: number, r: number, col = W) => { c.fillStyle = col; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); };
+    const cut = (c: Pen, f: () => void) => { c.globalCompositeOperation = 'destination-out'; f(); c.globalCompositeOperation = 'source-over'; };
+    // Each picture is drawn on a 46 by 46 grid. Every filled square becomes one digit.
+    const pictures: Record<string, (c: Pen) => void> = {
+      book: c => { poly(c, [2, 10, 12, 7, 22, 11, 22, 40, 12, 36, 2, 39]); poly(c, [44, 10, 34, 7, 24, 11, 24, 40, 34, 36, 44, 39]); for (const y of [16, 25]) for (const x of [6, 28]) { cut(c, () => box(c, x - 1, y - 1, 14, 5)); box(c, x, y, 12, 3, 0, Y); } },
+      speech: c => { box(c, 2, 5, 42, 28, 7); poly(c, [10, 31, 24, 31, 10, 43]); for (const x of [12, 23, 34]) { cut(c, () => disc(c, x, 19, 4.6)); disc(c, x, 19, 3.2, Y); } },
+      play: c => { box(c, 1, 8, 44, 31, 9); cut(c, () => poly(c, [17, 14.5, 17, 32.5, 33, 23.5])); poly(c, [19, 18, 19, 29, 28.5, 23.5], Y); },
+      pen: c => { c.save(); c.translate(23, 23); c.rotate(Math.PI / 4); box(c, -5, -24, 10, 7, 2, Y); box(c, -5, -15, 10, 26); poly(c, [-5, 13, 5, 13, 0, 24], Y); c.restore(); box(c, 22, 40, 22, 3); },
+      cap: c => { poly(c, [23, 6, 46, 17, 23, 28, 0, 17]); poly(c, [10, 25, 23, 31, 36, 25, 36, 35, 23, 41, 10, 35]); box(c, 41, 18, 2.4, 15, 0, Y); disc(c, 42, 35, 3.4, Y); },
+      rupee: c => { disc(c, 23, 23, 22); cut(c, () => { box(c, 12, 10, 22, 3.6); box(c, 12, 17, 22, 3.6); c.lineWidth = 3.8; c.beginPath(); c.arc(19, 17, 7, -1.57, 1.57); c.moveTo(12, 24); c.lineTo(19, 24); c.moveTo(16, 23); c.lineTo(28, 37); c.stroke(); }); },
+      bars: c => { [[1, 30], [13, 23], [25, 15]].forEach(([x, y]) => box(c, x, y, 9, 44 - y)); box(c, 37, 3, 9, 41, 0, Y); },
+      star: c => { const p: number[] = []; for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 - Math.PI / 2, r = i % 2 ? 10.5 : 24; p.push(23 + r * Math.cos(a), 25 + r * Math.sin(a)); } poly(c, p, Y); },
+      site: c => { box(c, 0, 5, 46, 36, 4); cut(c, () => box(c, 3, 13, 40, 25)); for (const x of [5, 10, 15]) disc(c, x, 9, 1.5, Y); box(c, 7, 17, 15, 17, 0, Y); for (const [y, w] of [[17, 14], [22, 14], [27, 9], [32, 12]]) box(c, 25, y, w, 2.2); },
+    };
+    const pad = document.createElement('canvas'); pad.width = pad.height = G;
+    const c = pad.getContext('2d', { willReadFrequently: true })!;
+    const sets = steps.map(s => {
+      c.clearRect(0, 0, G, G); c.save(); c.scale(G / 46, G / 46); pictures[s.dataset.icon!](c); c.restore();
+      const px = c.getImageData(0, 0, G, G).data, out: number[][] = [];
+      for (let i = 0; i < G * G; i++) if (px[i * 4 + 3] > 127) out.push([i % G + .5, Math.floor(i / G) + .5, px[i * 4 + 2] < 150 ? 1 : 0]);
+      return out;
+    });
+    let r = 11; const rand = () => (r = (r * 16807) % 2147483647) / 2147483647;
+    const N = Math.max(...sets.map(s => s.length));
+    for (const s of sets) for (let i = s.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [s[i], s[j]] = [s[j], s[i]]; }
+    // Where each digit sits now, plus its own speed. Digits a picture doesn't need float faintly around it.
+    const bits = Array.from({ length: N }, (_, i) => ({ x: rand() * 2 - .5, y: rand() * 2 - .5, a: 0, gold: 0, sx: i * .7549 % 1, sy: i * .5698 % 1, v: 3 + rand() * 5, n: Math.floor(rand() * 10) }));
+
+    await document.fonts.load('800 40px "Onest Variable"').catch(() => {});
+    const S = 32, sheet = document.createElement('canvas'); sheet.width = S * 10; sheet.height = S * 2;
+    const ink = sheet.getContext('2d')!; ink.font = `800 ${S}px "Onest Variable", sans-serif`; ink.textAlign = 'center'; ink.textBaseline = 'middle';
+    [W, Y].forEach((col, row) => { ink.fillStyle = col; for (let i = 0; i < 10; i++) ink.fillText(String(i), i * S + S / 2, row * S + S / 2 + 3); });
+
+    let w = 0, h = 0, at = -1, frame = 0, last = 0, seen = false;
+    const size = () => { const d = Math.min(devicePixelRatio || 1, 2); w = canvas.clientWidth; h = canvas.clientHeight; canvas.width = w * d; canvas.height = h * d; ctx.setTransform(d, 0, 0, d, 0, 0); if (still.matches) draw(0, 1); };
+    function draw(ms: number, dt: number) {
+      const set = sets[Math.max(0, at)], room = innerWidth <= 860 ? w * .52 : w, fit = Math.min(room, h) * .8, u = fit / G, ox = (room - fit) / 2, oy = (h - fit) / 2, calm = still.matches;
+      ctx.clearRect(0, 0, w, h);
+      bits.forEach((b, i) => {
+        const p = set[i], k = calm ? 1 : 1 - Math.exp(-dt * b.v), drift = calm ? 0 : p ? .12 : 1.5;
+        const tx = p ? (ox + p[0] * u) / w : b.sx, ty = p ? (oy + p[1] * u) / h : b.sy;
+        b.x += (tx - b.x) * k; b.y += (ty - b.y) * k; b.a += ((p ? 1 : .13) - b.a) * k; if (p) b.gold = p[2];
+        const far = Math.min(1, Math.hypot((tx - b.x) * w, (ty - b.y) * h) / 90), big = u * (p ? 1.22 : 1.7) * (1 + far * 1.3);
+        const n = calm ? b.n : (b.n + Math.floor(ms / (far > .05 ? 70 : 2600) + b.sx * 10)) % 10;
+        const x = b.x * w + Math.sin(ms / 900 + b.sx * 40) * u * drift, y = b.y * h + Math.cos(ms / 1100 + b.sy * 40) * u * drift;
+        ctx.globalAlpha = b.a; ctx.drawImage(sheet, n * S, b.gold * S, S, S, x - big / 2, y - big / 2, big, big);
+      });
+    }
+    function tick(ms: number) { draw(ms, Math.min(.05, (ms - last) / 1000)); last = ms; frame = requestAnimationFrame(tick); }
+    function follow() {
+      const phone = innerWidth <= 860, line = phone ? panel.offsetHeight + (innerHeight - panel.offsetHeight) * .5 : innerHeight * .5;
+      let next = 0; steps.forEach((s, i) => { if (s.getBoundingClientRect().top < line) next = i; });
+      const l = list.getBoundingClientRect(); list.style.setProperty('--done', String(Math.min(1, Math.max(0, (line - l.top) / l.height))));
+      if (next === at) return;
+      at = next; steps.forEach((s, i) => { s.classList.toggle('now', i === at); s.classList.toggle('past', i <= at); });
+      [...steps[at].dataset.year!].forEach((d, i) => wheels[i].style.setProperty('--d', d));
+      panel.classList.toggle('dark', steps[at].dataset.icon === 'star');
+      if (still.matches) draw(0, 1);
+    }
+    new ResizeObserver(() => { size(); follow(); }).observe(panel);
+    size(); follow();
+    addEventListener('scroll', follow, { passive: true });
+    new IntersectionObserver(([e]) => { seen = e.isIntersecting; cancelAnimationFrame(frame); if (seen && !still.matches) { last = performance.now(); frame = requestAnimationFrame(tick); } }).observe(panel);
+  }
+</script>
+
+<style>
+  .story { padding-block: clamp(40px, 6vw, 80px); } h2 { font-size: clamp(38px, 5vw, 68px); line-height: 1; font-weight: 800; letter-spacing: -.035em; margin-bottom: clamp(24px, 3vw, 40px); }
+  .panel { display: none; } ol, ul { list-style: none; margin: 0; padding: 0; }
+  ol { position: relative; padding-left: 34px; }
+  ol::before, ol::after { content: ''; position: absolute; left: 6px; top: 0; bottom: 0; width: 4px; border-radius: 4px; background: var(--line); } ol::after { background: var(--blue); transform: scaleY(var(--done, 1)); transform-origin: top; }
+  ol > li { position: relative; padding-block: 26px; } ol > li::before { content: ''; position: absolute; z-index: 1; left: -34px; top: 33px; width: 16px; height: 16px; border-radius: 50%; background: var(--blue); box-shadow: 0 0 0 4px #fff; }
+  .when { font-weight: 600; color: var(--blue); } h3 { font-size: clamp(26px, 2.8vw, 38px); line-height: 1.12; font-weight: 800; letter-spacing: -.03em; margin-top: 4px; text-wrap: balance; }
+  .place { font-weight: 500; margin-top: 8px; } .text { font-size: 18px; line-height: 1.6; color: var(--soft); margin-top: 12px; max-width: 48ch; }
+  ul { display: grid; gap: 8px; margin-top: 18px; max-width: 460px; } ul li { display: grid; grid-template-columns: 24px 1fr auto; gap: 12px; align-items: center; background: var(--yellow); border-radius: 12px; padding: 12px 16px; } ul b { font-weight: 700; }
+  a { display: inline-flex; align-items: center; min-height: 44px; margin-top: 8px; font-weight: 600; text-decoration: underline; text-underline-offset: 5px; } a:hover { color: var(--blue); }
+  .on .cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(32px, 5vw, 80px); align-items: start; }
+  .on .panel { position: sticky; top: 20px; height: calc(100vh - 40px); height: calc(100svh - 40px); max-height: 760px; display: flex; flex-direction: column; border-radius: 22px; overflow: hidden; background: var(--blue); color: #fff; transition: background-color .8s; } .on .dark { background: var(--ink); }
+  canvas { flex: 1; width: 100%; min-height: 0; }
+  .year { display: flex; justify-content: center; padding-bottom: 22px; font-size: clamp(72px, 9vw, 128px); font-weight: 800; letter-spacing: -.03em; line-height: 1; }
+  .year span { height: 1em; overflow: hidden; } .year i { display: block; font-style: normal; transform: translateY(calc(var(--d) * -1em)); transition: transform .9s cubic-bezier(.3, 1.2, .4, 1); } .year b { display: block; height: 1em; font-weight: inherit; text-align: center; min-width: .62em; }
+  .on ol > li { min-height: 66vh; display: flex; align-items: center; padding-block: 24px; } .on ol > li::before { top: calc(50% - 8px); background: var(--line); transition: background-color .3s, transform .4s; } .on ol > li.past::before { background: var(--blue); } .on ol > li.now::before { transform: scale(1.5); background: var(--yellow); box-shadow: 0 0 0 4px var(--blue); }
+  .on ol > li > div { width: 100%; }
+  ul svg { width: 24px; height: 24px; fill: var(--ink); }
+  @media (prefers-reduced-motion: no-preference) {
+    .on .now ul li { animation: pop .5s both cubic-bezier(.2, .9, .3, 1.2); } .on .now ul li:nth-child(2) { animation-delay: .14s; } .on .now ul li:nth-child(3) { animation-delay: .28s; }
+    .on .now ul svg { animation: spin .9s both cubic-bezier(.2, .9, .3, 1.2); }
+  }
+  @media (prefers-reduced-motion: reduce) { .year i, .on .panel, .on ol > li::before { transition: none; } }
+  @keyframes pop { from { transform: translateX(26px) scale(.96); } } @keyframes spin { from { transform: rotate(-160deg) scale(.4); } }
+  @media (max-width: 860px) {
+    .on .cols { grid-template-columns: minmax(0, 1fr); gap: 0; } .on .panel { z-index: 2; top: 0; height: 36vh; height: 36svh; min-height: 210px; margin-inline: calc(50% - 50vw); border-radius: 0; flex-direction: row; align-items: center; }
+    canvas { position: absolute; inset: 0; height: 100%; } .year { position: relative; margin-left: 50%; flex: 0 0 47%; padding: 0; font-size: clamp(48px, 15.5vw, 110px); }
+    .on ol > li { min-height: 48vh; } .text { font-size: 17px; } ul li { padding: 11px 12px; gap: 10px; }
+  }
+</style>
