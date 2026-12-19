@@ -1,0 +1,11 @@
+---
+// "What to see next" at the end of an article or automation.
+import { getRelated } from '../lib/related.js';
+const items = await getRelated(Astro.props);
+const verb = { Article: 'Read', Automation: 'Build', Video: 'Watch', Course: 'Learn', Download: 'Download' };
+---
+{items.length > 0 && <section aria-labelledby="related"><h2 id="related">What to see next</h2><div>{items.map(i => <a href={i.url}><small>{verb[i.type]}</small><b>{i.title}</b></a>)}</div></section>}
+<style>
+  section { margin-top: 48px; } h2 { font-size: 26px; line-height: 1.2; letter-spacing: -.02em; margin-bottom: 14px; } div { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 12px; }
+  a { display: block; background: var(--tile); border-radius: 18px; padding: 18px 20px 22px; } a:hover { background: var(--yellow); } small { display: block; color: var(--blue); font-size: 15px; font-weight: 600; margin-bottom: 6px; } a:hover small { color: var(--ink); } b { display: block; font-size: 18px; line-height: 1.35; font-weight: 600; overflow-wrap: anywhere; }
+</style>

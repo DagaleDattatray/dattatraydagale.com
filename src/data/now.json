@@ -1,0 +1,9 @@
+{
+  "updated": "2026-12-19",
+  "parts": [
+    { "title": "At work", "text": "I'm a data analyst at Morningstar. I turn companies' financial statements into data that lenders can compare." },
+    { "title": "Making", "text": "I'm building this website one piece at a time. This month I added the Automation section and some free downloads.", "link": ["See the automations", "/automation/"] },
+    { "title": "Filming", "text": "My Blogger course has reached episode 10, which covers AdSense. I'm also making videos about staying safe online.", "link": ["Watch on YouTube", "https://www.youtube.com/@dattatraydagale"] },
+    { "title": "Learning", "text": "I'm working through the Google Data Analytics certificate, and practising Python on Kaggle." }
+  ]
+}

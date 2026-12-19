@@ -1,0 +1,41 @@
+[
+  {
+    "id": "courses", "title": "Free data courses", "when": "Web courses",
+    "alt": "The front page of the courses, with the heading Learn Data and Analytics",
+    "aim": "Teach data skills from the very first step, with nothing to pay.",
+    "did": "I built six courses that open in the browser: SQL, Python, Power BI, Tableau, statistics and financial markets.",
+    "now": "77 chapters, free for anyone.",
+    "link": ["Open the courses", "https://dagaledattatray.github.io/courses.html"]
+  },
+  {
+    "id": "blogger", "title": "Blogger course", "when": "Video series, 2026",
+    "alt": "Thumbnail of episode 10: Approved. Now what?",
+    "aim": "Take a beginner from an empty blog to AdSense.",
+    "did": "I made a step-by-step video for each stage, from setting up the blog to getting paid.",
+    "now": "10 episodes on YouTube.",
+    "link": ["Watch on YouTube", "https://www.youtube.com/@dattatraydagale/playlists"]
+  },
+  {
+    "id": "website", "title": "This website", "when": "Website, 2026",
+    "alt": "My portrait drawn with thousands of small numbers",
+    "aim": "Bring my articles, courses and videos together at one address that I own.",
+    "did": "I compared eight designs, then built the site with the help of AI and kept the parts that felt like me.",
+    "now": "Live since December 2026. The first year cost ₹351.86.",
+    "link": ["Read how I built it", "/articles/how-i-built-this-website/"]
+  },
+  {
+    "id": "marathi", "title": "Marathi economics blog", "when": "Blog, since 2022",
+    "words": "मराठी अर्थशास्त्र", "lang": "mr",
+    "aim": "Explain economics in Marathi, for readers who are more at home in it than in English.",
+    "did": "I run a blog on taxes, trade, banking and the everyday economy.",
+    "now": "More than 180 posts.",
+    "link": ["Visit the blog", "https://marathieconomics.blogspot.com/"]
+  },
+  {
+    "id": "mgnrega", "title": "A study of MGNREGA", "when": "M.A. final project, 2022",
+    "words": "MGNREGA",
+    "aim": "Understand the real effect of India's rural jobs scheme.",
+    "did": "I collected data, applied economic theory to it and looked at what it means for policy.",
+    "now": "Finished as part of my M.A. in Business Economics at the University of Mumbai."
+  }
+]

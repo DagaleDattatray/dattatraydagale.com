@@ -4,7 +4,7 @@ import '../styles/global.css';
 import Head from '../components/Head.astro';
 import { links } from '../site.js';
 const at = Astro.url.pathname;
-const nav = [['Articles', '/articles/'], ['Automation', '/automation/'], ['Courses', links.courses], ['YouTube', links.youtube], ['About', '/about/'], ['Contact', '/contact/']];
+const nav = [['Work', '/work/'], ['Articles', '/articles/'], ['Automation', '/automation/'], ['Courses', links.courses], ['YouTube', links.youtube], ['About', '/about/'], ['Contact', '/contact/']];
 ---
 <!doctype html>
 <html lang="en">
@@ -13,13 +13,13 @@ const nav = [['Articles', '/articles/'], ['Automation', '/automation/'], ['Cours
     <a class="skip" href="#main">Skip to content</a>
     <header class:list={["top", { over: Astro.props.over }]}><div class="wrap">
       <a class="name" href="/">Dattatray Dagale</a>
-      <nav aria-label="Main">{nav.map(([name, href]) => <a href={href} class={name === 'YouTube' ? 'wide' : undefined} aria-current={href.startsWith('/') && at.startsWith(href) ? 'page' : undefined}>{name}</a>)}</nav>
+      <nav aria-label="Main">{nav.map(([name, href]) => <a href={href} class={['YouTube', 'Courses'].includes(name) ? 'wide' : undefined} aria-current={href.startsWith('/') && at.startsWith(href) ? 'page' : undefined}>{name}</a>)}</nav>
     </div></header>
     <main id="main"><slot /></main>
     <footer class="wrap">
       <span>© {new Date().getFullYear()} Dattatray Dagale</span>
       <nav aria-label="More">
-        <a href={links.youtube}>YouTube</a><a href={links.instagram}>Instagram</a><a href={links.linkedin}>LinkedIn</a><a href={links.x}>X</a><a href={links.github}>GitHub</a><a href="/desktop/">Desktop version</a><a href="/rss.xml">RSS</a><a href="/privacy/">Privacy</a>
+        <a href={links.youtube}>YouTube</a><a href={links.instagram}>Instagram</a><a href={links.linkedin}>LinkedIn</a><a href={links.x}>X</a><a href={links.github}>GitHub</a><a href="/resume/">Resume</a><a href="/now/">Now</a><a href="/downloads/">Free downloads</a><a href="/desktop/">Desktop version</a><a href="/rss.xml">RSS</a><a href="/privacy/">Privacy</a>
       </nav>
     </footer>
   </body>

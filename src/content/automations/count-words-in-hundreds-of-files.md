@@ -6,6 +6,9 @@ cover: "Count words in 100s of files at once"
 date: 2026-12-19
 tool: Python
 pattern: split
+related:
+  - https://dagaledattatray.github.io/python.html
+  - https://www.youtube.com/watch?v=33llzc9MS_0
 needs: "Python on your computer and a folder of text files."
 steps:
   - ["It finds your files", "Everything in one folder"]

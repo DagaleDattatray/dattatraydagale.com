@@ -13,6 +13,7 @@ const articles = defineCollection({
     date: z.coerce.date(),
     updated: z.coerce.date().optional(),
     topic: z.enum(['data', 'automation', 'money', 'career', 'online']),
+    related: z.array(z.string()).default([]), // links to show first under "What to see next"
     draft: z.boolean().default(false),
   }),
 });
@@ -31,6 +32,7 @@ const automations = defineCollection({
     needs: z.string(),
     steps: z.array(z.tuple([z.string(), z.string()])).length(4),
     code: z.string().optional(),
+    related: z.array(z.string()).default([]), // links to show first under "What to see next"
     draft: z.boolean().default(false),
   }),
 });

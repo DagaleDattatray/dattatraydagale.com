@@ -1,4 +1,5 @@
 // Edit your links, topics and courses here. Every page reads from this file.
+export const email = 'hello@dattatraydagale.com';
 export const links = {
   youtube: 'https://www.youtube.com/@dattatraydagale',
   instagram: 'https://www.instagram.com/dattatray_dagale/',

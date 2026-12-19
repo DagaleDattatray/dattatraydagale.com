@@ -6,7 +6,7 @@ import portrait from '../assets/portrait.jpg';
 import { courses, links, topics } from '../site.js';
 import { getFeed } from '../lib/feed.js';
 import { formatDate } from '../lib/articles.js';
-const posts = (await getFeed()).filter(i => i.type !== 'Course');
+const posts = (await getFeed()).filter(i => i.type !== 'Course' && i.type !== 'Download');
 ---
 <!doctype html>
 <html lang="en">

@@ -16,6 +16,26 @@ A post with more than three `##` headings is treated as a long guide: it gets a 
 Keep details of your own setup out of it. Check screenshots for passwords, keys and email addresses.
 The guide is `src/pages/automation/guide.astro`. Check its tool limits about once a year. Articles with `topic: automation` are listed at the bottom of it.
 
+## What to see next
+
+Every article and automation ends with up to three matching things. The site picks them by topic. To choose one yourself, add its full link under `related:` at the top of the post.
+
+## Free downloads
+
+The list is `src/data/downloads.json`. Put the file in `public/downloads` and a picture of it, with the same id, in `src/assets/downloads`. The sources are in `scripts/downloads`: edit the `.html` and run `sh scripts/downloads/make-pdfs.sh`, or edit and run `make-budget.py`.
+
+## The Work page
+
+The projects are in `src/data/work.json`, and the first one is shown biggest. Put a picture in `src/assets/work` with the same name as the project's `id`, or leave it out and give the project `words` to show instead.
+
+## The resume
+
+Edit `src/data/resume.json`, then run `sh scripts/resume/make-pdf.sh` so the PDF matches the page. Check that the PDF is still one page. Never add a phone number or home address, because the file is public.
+
+## The Now page
+
+Edit `src/data/now.json` about once a month, and change `updated` to that day's date.
+
 ## See the site on your Mac
 Run `npm install` once, then `npm run dev`. Drafts are visible here and never on the published site.
 

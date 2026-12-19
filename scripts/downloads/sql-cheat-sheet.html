@@ -1,0 +1,69 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>SQL on one page</title><link rel="stylesheet" href="style.css">
+<style>
+main { columns: 2; column-gap: 7mm; } section { break-inside: avoid; margin-bottom: 3.6mm; } section p { font-size: 8.7pt; color: #565C73; line-height: 1.35; }
+pre { font: 7.9pt/1.42 Menlo, monospace; background: #F1F2F6; border-radius: 1.6mm; padding: 1.9mm 2.4mm; margin-top: 1.1mm; } .hi { background: #FFD43B; border-radius: 2mm; padding: 2.8mm 3.2mm; } .hi p { color: #121629; }
+</style>
+<header><h1>SQL on one page</h1><p>Examples use two tables: <b>customers</b> (id, name, city) and <b>orders</b> (id, customer_id, amount, status, order_date).</p></header>
+<main>
+<section><h2>Pick columns and rows</h2><pre>SELECT name, city
+FROM customers
+WHERE city = 'Pune'
+ORDER BY name
+LIMIT 10;</pre><p>SQL Server uses SELECT TOP 10 in place of LIMIT.</p></section>
+<section><h2>Filter in other ways</h2><pre>SELECT * FROM orders
+WHERE status IN ('paid', 'shipped')
+  AND amount BETWEEN 500 AND 2000
+  AND customer_id IS NOT NULL;</pre></section>
+<section><h2>Search text</h2><pre>SELECT * FROM customers
+WHERE name LIKE 'A%';</pre><p>'A%' starts with A. '%a' ends with a. '%an%' contains an.</p></section>
+<section><h2>Count, add and average</h2><pre>SELECT status,
+       COUNT(*)    AS orders,
+       SUM(amount) AS total,
+       AVG(amount) AS average
+FROM orders
+GROUP BY status
+HAVING SUM(amount) > 1000;</pre><p>WHERE filters rows. HAVING filters groups.</p></section>
+<section><h2>Join two tables</h2><pre>SELECT c.name, o.amount
+FROM customers AS c
+JOIN orders AS o
+  ON o.customer_id = c.id;</pre><p>JOIN keeps only the matches.</p></section>
+<section><h2>Keep rows without a match</h2><pre>SELECT c.name
+FROM customers AS c
+LEFT JOIN orders AS o
+  ON o.customer_id = c.id
+WHERE o.id IS NULL;</pre><p>This finds customers who have never ordered.</p></section>
+<section><h2>Make groups with CASE</h2><pre>SELECT amount,
+  CASE
+    WHEN amount >= 2000 THEN 'large'
+    WHEN amount >= 500  THEN 'medium'
+    ELSE 'small'
+  END AS size
+FROM orders;</pre></section>
+<section><h2>Replace missing values</h2><pre>SELECT name, COALESCE(city, 'Unknown') AS city
+FROM customers;</pre></section>
+<section><h2>Name a step with WITH</h2><pre>WITH totals AS (
+  SELECT customer_id, SUM(amount) AS total
+  FROM orders
+  GROUP BY customer_id
+)
+SELECT * FROM totals
+WHERE total > 1000;</pre></section>
+<section><h2>Rank inside groups</h2><pre>SELECT customer_id, amount,
+  RANK() OVER (
+    PARTITION BY customer_id
+    ORDER BY amount DESC
+  ) AS place
+FROM orders;</pre></section>
+<section><h2>Running total</h2><pre>SELECT order_date, amount,
+  SUM(amount) OVER (
+    ORDER BY order_date, id
+  ) AS so_far
+FROM orders;</pre></section>
+<section><h2>Find duplicates</h2><pre>SELECT name, city, COUNT(*) AS copies
+FROM customers
+GROUP BY name, city
+HAVING COUNT(*) > 1;</pre></section>
+<section class="hi"><h2>The order SQL works in</h2><p>FROM and JOIN, WHERE, GROUP BY, HAVING, SELECT, ORDER BY, LIMIT. That's why WHERE can't use a name you create in SELECT.</p></section>
+<section class="hi"><h2>Three common mistakes</h2><p><b>= NULL</b> never matches. Use IS NULL.<br><b>COUNT(city)</b> skips missing values. COUNT(*) counts every row.<br><b>Totals too high after a join?</b> One row probably matched several.</p></section>
+</main>
+<footer><span>By Dattatray Dagale. Free to print and share.</span><b>dattatraydagale.com</b></footer></html>

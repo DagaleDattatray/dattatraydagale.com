@@ -1,0 +1,19 @@
+---
+// The words are in src/data/now.json. Change `updated` each time you edit them.
+import Base from '../layouts/Base.astro';
+import now from '../data/now.json';
+import { formatDate } from '../lib/articles.js';
+---
+<Base title="Now" description="What Dattatray Dagale is working on, making and learning this month.">
+  <div class="wrap">
+    <h1>What I'm doing now</h1><p class="when">Updated <time datetime={now.updated}>{formatDate(now.updated)}</time></p>
+    <dl>{now.parts.map(p => <div><dt>{p.title}</dt><dd>{p.text}{p.link && <a href={p.link[1]}>{p.link[0]}</a>}</dd></div>)}</dl>
+    <p class="end">Want the longer story? <a href="/about/">Read about me</a>.</p>
+  </div>
+</Base>
+<style>
+  .wrap { padding-block: clamp(24px, 4vw, 56px) 48px; } h1 { font-size: clamp(42px, 6vw, 88px); } .when { margin-top: 16px; font-size: 18px; color: var(--soft); }
+  dl { margin: clamp(28px, 4vw, 52px) 0 32px; border-top: 2px solid var(--ink); } dl div { display: grid; grid-template-columns: minmax(150px, 1fr) 2.2fr; gap: 6px 32px; padding: clamp(20px, 2.6vw, 34px) 0; border-bottom: 1px solid var(--line); } dt { font-size: clamp(24px, 2.6vw, 36px); line-height: 1.15; font-weight: 800; letter-spacing: -.03em; color: var(--blue); } dd { margin: 0; font-size: clamp(18px, 1.7vw, 22px); line-height: 1.5; max-width: 56ch; }
+  a { color: var(--blue); text-decoration: underline; text-underline-offset: 5px; } dd a { display: flex; align-items: center; width: fit-content; min-height: 44px; margin-top: 6px; font-size: 17px; font-weight: 600; }
+  @media (max-width: 700px) { dl div { grid-template-columns: minmax(0, 1fr); } }
+</style>

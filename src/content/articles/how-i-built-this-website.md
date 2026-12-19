@@ -4,6 +4,8 @@ description: What the domain cost, why I skipped the ₹1 offers, what I got for
 cover: I built my own website for ₹351.86
 date: 2026-12-19
 topic: online
+related:
+  - https://www.youtube.com/watch?v=33llzc9MS_0
 ---
 
 On 19 December 2026 I bought dattatraydagale.com. I paid ₹351.86 for the first year, and it's the only thing I've bought for this website so far.

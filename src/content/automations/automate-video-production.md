@@ -6,6 +6,9 @@ cover: "Automate your video production"
 date: 2026-12-19
 tool: Python and FFmpeg
 pattern: split
+related:
+  - https://dagaledattatray.github.io/python.html
+  - https://www.youtube.com/watch?v=33llzc9MS_0
 needs: "A computer, a microphone and some comfort with running commands."
 steps:
   - ["Write it in scenes", "One idea in each"]

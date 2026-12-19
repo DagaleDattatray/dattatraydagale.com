@@ -1,0 +1,46 @@
+---
+// The words are in src/data/resume.json. The PDF is printed from this page: run "sh scripts/resume/make-pdf.sh" after a change.
+import Base from '../layouts/Base.astro';
+import r from '../data/resume.json';
+import { email, links } from '../site.js';
+const pairs = list => list.map(([a, b]) => ({ a, b }));
+---
+<Base title="Resume" description="Resume of Dattatray Dagale, a data analyst working with financial data: experience, awards, education, skills and certificates.">
+  <div class="wrap cv">
+    <header>
+      <div><h1>Dattatray Dagale</h1><p class="role">{r.role}</p><p class="sum">{r.summary}</p></div>
+      <div class="side"><a class="btn" href="/dattatray-dagale-resume.pdf" download>Download as PDF</a>
+        <ul><li>{r.place}</li><li><a href={`mailto:${email}`}>{email}</a></li><li><a href={links.linkedin}>linkedin.com/in/dattatraydagale</a></li><li class="paper"><a href="https://dattatraydagale.com/">dattatraydagale.com</a></li></ul></div>
+    </header>
+    <div class="cols">
+      <div>
+        <section><h2>Experience</h2>{r.jobs.map(j => <article><div class="top"><h3>{j.title}</h3><span>{j.when}</span></div><p class="where">{j.place}</p><ul>{j.points.map(t => <li>{t}</li>)}</ul></article>)}</section>
+        <section><h2>Education</h2>{r.study.map(s => <article><div class="top"><h3>{s.title}</h3><span>{s.when}</span></div><p class="where">{s.place}</p><p>{s.note}</p></article>)}</section>
+      </div>
+      <div>
+        <section class="awards"><h2>Awards</h2><dl>{pairs(r.awards).map(p => <div><dt>{p.a}</dt><dd>{p.b}</dd></div>)}</dl></section>
+        <section><h2>Skills</h2><dl class="stack">{pairs(r.skills).map(p => <div><dt>{p.a}</dt><dd>{p.b}</dd></div>)}</dl></section>
+        <section><h2>Certificates</h2><dl>{pairs(r.certificates).map(p => <div><dt>{p.a}</dt><dd>{p.b}</dd></div>)}</dl></section>
+        <section><h2>Languages</h2><p>{r.languages}</p></section>
+        <section><h2>Things I've made</h2><p><a class="link" href="/work/">See my work<span class="paper"> at dattatraydagale.com/work</span></a></p></section>
+      </div>
+    </div>
+  </div>
+</Base>
+<style>
+  .cv { padding-block: clamp(24px, 4vw, 52px) 40px; } ul { list-style: none; margin: 0; padding: 0; } .paper { display: none; }
+  header { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); gap: 32px clamp(32px, 5vw, 72px); padding-bottom: clamp(28px, 3vw, 40px); border-bottom: 5px solid var(--blue); } h1 { font-size: clamp(42px, 6vw, 84px); } .role { font-size: clamp(20px, 2vw, 26px); font-weight: 600; color: var(--blue); margin-top: 12px; } .sum { font-size: 19px; margin-top: 16px; max-width: 58ch; }
+  .side { align-self: end; } .side ul { margin-top: 16px; } .side li { min-height: 36px; display: flex; align-items: center; } .side li.paper { display: none; } .side li a { display: flex; align-items: center; min-height: 44px; } .side a:not(.btn), .link { color: var(--blue); text-decoration: underline; text-underline-offset: 4px; }
+  .cols { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); gap: 0 clamp(32px, 5vw, 72px); } section { padding-top: 36px; } h2 { font-size: 28px; line-height: 1.15; letter-spacing: -.025em; font-weight: 800; }
+  article { margin-top: 20px; } .top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 20px; } h3 { font-size: 20px; line-height: 1.3; } .top span { color: var(--soft); } .where { color: var(--soft); font-weight: 500; } article p + p { margin-top: 6px; }
+  article ul { margin-top: 10px; list-style: square; padding-left: 20px; } article li + li { margin-top: 6px; } article li::marker { color: var(--blue); }
+  dl { margin: 12px 0 0; } dl div { padding: 10px 0; border-top: 1px solid var(--line); } dt { font-weight: 600; } dd { margin: 0; color: var(--soft); } .stack dt { color: var(--soft); font-weight: 500; } .stack dd { color: var(--ink); font-weight: 600; } section > p { margin-top: 10px; }
+  .awards { margin-top: 36px; padding: 24px; background: var(--yellow); border-radius: 22px; } .awards dl div { border-color: var(--ink); } .awards dd { color: var(--ink); } .link { display: inline-flex; align-items: center; min-height: 44px; }
+  @media screen and (max-width: 860px) { header, .cols { grid-template-columns: minmax(0, 1fr); } }
+  @media print {
+    :global(.top:has(.name)), :global(.skip), :global(body > footer), .btn { display: none !important; } @page { size: A4; margin: 12mm 13mm 10mm; }
+    :global(body) { font-size: 9.6pt; line-height: 1.42; min-height: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; } .cv { width: 100%; padding: 0; } .paper, .side li.paper { display: inline; } .side li, .side li.paper { display: block; min-height: 0; } .side li a { display: inline; } .side ul { margin: 0; }
+    header { gap: 8mm; padding-bottom: 5mm; border-width: 1mm; } h1 { font-size: 29pt; } .role { font-size: 13pt; margin-top: 2mm; } .sum { font-size: 10.2pt; margin-top: 2.5mm; } .cols { gap: 0 8mm; } section { padding-top: 5.5mm; break-inside: avoid; } h2 { font-size: 14pt; } h3 { font-size: 11pt; } article { margin-top: 3mm; } article ul { margin-top: 1.4mm; } article li + li { margin-top: .8mm; }
+    dl { margin-top: 2mm; } dl div { padding: 1.6mm 0; } section > p { margin-top: 1.5mm; } .awards { margin-top: 5.5mm; padding: 4mm; border-radius: 3mm; } .link { display: inline; }
+  }
+</style>

@@ -3,6 +3,7 @@ import { render } from 'astro:content';
 import { Code } from 'astro:components';
 import Base from '../../layouts/Base.astro';
 import Flow from '../../components/Flow.astro';
+import Related from '../../components/Related.astro';
 import { links } from '../../site.js';
 import patterns from '../../data/patterns.json';
 import { formatDate, getAutomations } from '../../lib/articles.js';
@@ -41,6 +42,7 @@ const schema = { '@context': 'https://schema.org', '@type': 'TechArticle', headl
     </div>
     {source && long && <div class="code end" id="code"><div><h2>The code</h2><button type="button">Copy</button></div><Code code={source.trim()} lang={code.endsWith('.py') ? 'python' : 'js'} theme="github-dark-default" wrap /></div>}
     <p class="ask"><b>Did it work for you?</b> If you get stuck, <a href={links.linkedin}>ask me on LinkedIn</a>.</p>
+    <Related url={`/automation/${a.id}/`} topic="automation" picks={a.data.related} skip={['Automation']} />
     {near.length > 0 && <nav aria-label="More automations">{near.map(([word, n]) => <a href={`/automation/${n.id}/`}><small>{word}</small>{n.data.title}</a>)}</nav>}
   </article>
 </Base>

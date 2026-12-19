@@ -1,0 +1,29 @@
+{
+  "role": "Data analyst, financial data",
+  "place": "Kalyan, Maharashtra, India",
+  "summary": "Data analyst with a master's degree in business economics. I turn companies' financial statements into consistent, checked data, and I explain numbers in plain words through free courses, articles and videos.",
+  "jobs": [
+    { "title": "Data Analyst", "place": "Morningstar, Navi Mumbai", "when": "Sep 2025 to now", "points": [
+      "Work on Lumonic, a platform private lenders use to follow the companies they lend to.",
+      "Turn balance sheets, income statements and cash flow statements into consistent data.",
+      "Trace figures back to their source, and look into anything that doesn't add up.",
+      "Answer questions about the data from colleagues and clients."
+    ] },
+    { "title": "Financial Analyst", "place": "State Street Syntel Services (Atos), Navi Mumbai", "when": "Jan to Oct 2023", "points": [
+      "Worked on income from bonds and shares, so that investors were paid the right amount on time.",
+      "Reconciled records and resolved differences between them."
+    ] },
+    { "title": "Writer, teacher and video creator", "place": "My own projects", "when": "2020 to now", "points": [
+      "Built six free courses: SQL, Python, Power BI, Tableau, statistics and financial markets.",
+      "Run a YouTube channel and blogs on economics and finance in English and Marathi."
+    ] }
+  ],
+  "awards": [["Star of the Quarter, Morningstar", "Q3 2026"], ["SPOT Award, Morningstar, four times", "Apr, Jun, Oct, Nov 2026"], ["Champ Award, Atos", "Jul 2023"]],
+  "study": [
+    { "title": "M.A. in Business Economics", "place": "University of Mumbai", "when": "2022", "note": "CGPA 9.90. Final project on MGNREGA, India's rural jobs scheme." },
+    { "title": "B.A. in Economics", "place": "B.K. Birla College, University of Mumbai", "when": "2020", "note": "CGPA 8.96" }
+  ],
+  "skills": [["Use most", "Excel, Bloomberg, financial statements, data checking"], ["Comfortable with", "SQL, HTML and CSS"], ["Still building", "Python, Power BI, Tableau"]],
+  "certificates": [["Google Data Analytics, Coursera", "In progress"], ["Foundations of Cybersecurity, Coursera", "2025"], ["Elements of AI, University of Helsinki", "2020"]],
+  "languages": "English, Marathi and Hindi"
+}
