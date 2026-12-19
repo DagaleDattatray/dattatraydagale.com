@@ -24,3 +24,7 @@ The portrait is stored as numbers in `src/data/portrait-numbers.json`. Changing 
 ## The jargon box
 
 The words are in `src/data/words.json`. Copy a line, change the word and its plain meaning, and keep a comma after every line except the last. The first word in the list shows first.
+
+## Thumbnails
+
+Every article gets its own picture for WhatsApp, LinkedIn and X, made automatically from its `cover` line (or the title if there isn't one). Words with a number in them turn yellow. The design is in `src/lib/cover.js`. See it at the article's address followed by `cover.jpg`.

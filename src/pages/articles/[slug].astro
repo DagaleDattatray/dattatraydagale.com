@@ -11,9 +11,10 @@ export async function getStaticPaths() {
 const { article, more } = Astro.props;
 const { title, description, date, updated, topic, draft } = article.data;
 const { Content } = await render(article);
-const schema = { '@context': 'https://schema.org', '@type': 'Article', headline: title, description, datePublished: date, dateModified: updated ?? date, author: { '@type': 'Person', name: 'Dattatray Dagale', url: Astro.site }, mainEntityOfPage: new URL(Astro.url.pathname, Astro.site) };
+const cover = `/articles/${article.id}/cover.jpg`;
+const schema = { '@context': 'https://schema.org', '@type': 'Article', headline: title, description, image: new URL(cover, Astro.site), datePublished: date, dateModified: updated ?? date, author: { '@type': 'Person', name: 'Dattatray Dagale', url: Astro.site }, mainEntityOfPage: new URL(Astro.url.pathname, Astro.site) };
 ---
-<Base title={title} description={description} type="article" date={date} noindex={draft}>
+<Base title={title} description={description} type="article" date={date} noindex={draft} cover={cover} coverAlt={article.data.cover ?? title}>
   <script is:inline slot="head" type="application/ld+json" set:html={JSON.stringify(schema).replace(/</g, '\\u003c')} />
   <article class="page">
     {draft && <p class="draft"><b>Draft.</b> Only you can see this. The README explains how to publish it.</p>}

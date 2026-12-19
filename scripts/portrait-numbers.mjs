@@ -26,3 +26,12 @@ for (let i = 0; i < cols * rows; i++) {
 }
 writeFileSync('src/data/portrait-numbers.json', JSON.stringify({ cols, rows, cells, colours }));
 console.log(colours.length / 3, 'digits');
+
+// The same portrait as a see-through picture, for the thumbnails in src/lib/cover.js.
+const size = 8; let n = 0, digits = '';
+[...cells].forEach((cell, i) => {
+  if (cell === '.') return;
+  const [r, g, b] = [0, 1, 2].map(k => Math.round(code.indexOf(colours[n * 3 + k]) / 63 * 255)), y = (.3 * r + .59 * g + .11 * b) / 255; n++;
+  digits += `<text x="${(i % cols + .5) * size}" y="${(Math.floor(i / cols) + .9) * size}" font-size="${size * (1.4 + .35 * y)}" fill="rgb(${r},${g},${b})">${(n * 7 + Math.floor(n / 13)) % 10}</text>`;
+});
+await sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${cols * size}" height="${rows * size}" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="800">${digits}</svg>`)).png({ palette: true, quality: 90 }).toFile('src/assets/portrait-numbers.png');

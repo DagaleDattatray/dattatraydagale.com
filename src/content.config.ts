@@ -9,6 +9,7 @@ const articles = defineCollection({
   schema: z.object({
     title: z.string(),
     description: z.string(),
+    cover: z.string().optional(), // a shorter headline for the thumbnail
     date: z.coerce.date(),
     updated: z.coerce.date().optional(),
     topic: z.enum(['data', 'money', 'career', 'online']),
