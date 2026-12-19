@@ -19,6 +19,8 @@ If YouTube can't be reached, the site uses the list in `src/data/videos.json`.
 
 The home page opens with numbers that turn into a table, a chart and your portrait as you scroll. It lives in `src/components/Numbers.astro`; the words are near the top of that file. People who have turned off animations on their device see a still version.
 
+Right after it, "My latest work" shows your newest published article and three newest videos. It updates itself each time the site is built. A topic with nothing in it stays hidden until you publish something for it.
+
 The portrait is stored as numbers in `src/data/portrait-numbers.json`. Changing it needs a new photo, a cut-out mask of it, and `node scripts/portrait-numbers.mjs mask.png`.
 
 ## The jargon box

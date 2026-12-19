@@ -1,3 +1,4 @@
+import sharp from 'sharp';
 import { youtubeChannelId } from '../site.js';
 import saved from '../data/videos.json';
 
@@ -34,4 +35,24 @@ export function getVideos() {
       return saved;
     }
   })());
+}
+
+const pictures = new Map();
+// A video's picture, saved into the site so visitors' browsers never have to ask YouTube for it. Null if it can't be fetched.
+export const videoId = url => new URL(url).searchParams.get('v');
+export function getPicture(id) {
+  if (!pictures.has(id)) pictures.set(id, (async () => {
+    for (const name of ['maxresdefault', 'mqdefault']) {
+      try {
+        const res = await fetch(`https://i.ytimg.com/vi/${id}/${name}.jpg`, { signal: AbortSignal.timeout(10000) });
+        if (res.ok) return await sharp(Buffer.from(await res.arrayBuffer())).resize(480, 270, { fit: 'cover' }).jpeg({ quality: 80 }).toBuffer();
+      } catch (err) { console.warn(`[videos] No picture for ${id}: ${err.message}`); }
+    }
+    return null;
+  })());
+  return pictures.get(id);
+}
+// The newest videos, for the top of the home page.
+export async function getLatestVideos(n = 3) {
+  return Promise.all((await getVideos()).slice(0, n).map(async v => { const id = videoId(v.url); return { ...v, id, picture: !!(await getPicture(id)) }; }));
 }
