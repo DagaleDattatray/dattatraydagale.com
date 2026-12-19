@@ -1,0 +1,199 @@
+---
+// The scroll animation that opens the home page: loose digits become a table, a chart, then the portrait.
+// The portrait data comes from scripts/portrait-numbers.mjs.
+---
+<section class="scene" id="scene" aria-label="Introduction">
+  <div class="stage">
+    <canvas aria-hidden="true"></canvas>
+    <div class="cap first">
+      <h1>I make numbers easy to act on.</h1>
+      <p>I'm Dattatray, a data analyst from Kalyan. I write, teach and make videos about data, money and work.</p>
+      <div class="go"><a class="btn" href="/articles/">Read my articles</a><a class="btn" href="/about/">About me</a></div>
+    </div>
+    <div class="cap"><p class="big">First, I put them in order.</p></div>
+    <div class="cap"><p class="big">Then I find the one that matters.</p></div>
+    <div class="cap"><p class="big">Hi, I'm Dattatray.</p><p>And yes, this is me, drawn with numbers.</p></div>
+    <a class="past" href="#calculator">Skip the animation</a>
+  </div>
+</section>
+<script is:inline>
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.getElementById('scene').classList.add('live');
+</script>
+
+<script>
+  import data from '../data/portrait-numbers.json';
+
+  const scene = document.getElementById('scene')!, stage = scene.querySelector<HTMLElement>('.stage')!;
+  const canvas = scene.querySelector('canvas')!, past = scene.querySelector<HTMLElement>('.past')!, caps = [...scene.querySelectorAll<HTMLElement>('.cap')];
+  const gl = canvas.getContext('webgl2', { alpha: true, antialias: false });
+  if (gl) start(gl); else scene.classList.remove('live');
+
+  async function start(gl: WebGL2RenderingContext) {
+    const live = scene.classList.contains('live');
+    const { cols, rows, cells, colours } = data;
+    const code = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+    // Every digit of the portrait: column, row, red, green, blue.
+    const face: number[][] = [];
+    for (let i = 0; i < cells.length; i++) if (cells[i] === '#') face.push([i % cols, Math.floor(i / cols), ...[0, 1, 2].map(k => code.indexOf(colours[face.length * 3 + k]) / 63)]);
+    const N = face.length, white = [1, 1, 1], yellow = [1, .83, .23];
+    // A rounded head in front of a rounded body, so the portrait turns like something solid.
+    const depth = (x: number, y: number) => { const head = 1 - ((x - .554) / .227) ** 2 - ((y - .29) / .29) ** 2, body = 1 - ((x - .554) / .6) ** 2; return Math.max(Math.sqrt(Math.max(0, head)), .35 * Math.sqrt(Math.max(0, body))); };
+
+    // Same "random" layout on every visit.
+    let r = 7; const rand = () => (r = (r * 16807) % 2147483647) / 2147483647;
+    const order = face.map((_, i) => i);
+    for (let i = N - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+    const seeds = new Float32Array(N * 2).map(rand), rnd = new Float32Array(N * 5).map(rand);
+
+    const vs = `#version 300 es
+      layout(location=0) in vec4 a; layout(location=1) in vec4 al;
+      layout(location=2) in vec4 b; layout(location=3) in vec4 bl;
+      layout(location=4) in vec2 s;
+      uniform vec2 res, mid, mouse, look; uniform float t, time, dpr, push, intro, loose, alive;
+      out vec4 col; flat out float digit;
+      void main() {
+        float k = smoothstep(0., 1., clamp(t * 1.6 - s.x * .6, 0., 1.)), arc = sin(k * 3.14159);
+        vec2 p = mix(a.xy, b.xy, k) - mid;
+        float turn = arc * (s.y - .3) * 1.1, c = cos(turn), n = sin(turn);
+        p = mat2(c, n, -n, c) * p * (1. + arc * (s.y - .35) * .6) + mid;
+        float size = mix(a.w, b.w, k) * (1. + arc * s.y * s.y * 1.6);
+        float drift = loose * (1. - k);
+        p += vec2(sin(time * .35 + s.x * 60.), cos(time * .3 + s.y * 60.)) * 16. * drift;
+        p += look * vec2(1., .6) * (a.z * drift * 40. + b.z * alive * k * 30.);
+        vec2 d = p - mouse; float far = length(d) + .01;
+        p += d / far * exp(-far * far / 9000.) * 46. * push * (1. - alive);
+        float e = clamp(intro * 1.7 - s.x * .7, 0., 1.); e = 1. - pow(1. - e, 4.);
+        p = mix(mid, p, e);
+        gl_Position = vec4(p / res * vec2(2., -2.) + vec2(-1., 1.), 0., 1.);
+        gl_PointSize = size * dpr * mix(3., 1., e);
+        float alpha = mix(al.a, bl.a, k) * min(1., e * 2.);
+        float band = (p.x + p.y * .45 - (mod(time, 7.) / 4. * (res.x + res.y) - 260.)) / 85.;
+        float shine = alive * (exp(-band * band) * .45 + exp(-far * far / 26000.) * push * .25);
+        gl_PointSize *= 1. + shine * .3;
+        col = vec4(mix(al.rgb, bl.rgb, k) * (1. + shine), alpha);
+        float rate = arc > .02 ? 9. : .4;
+        digit = mod(floor(s.y * 10.) + floor(time * rate + s.x * 20.), 10.);
+        if (alpha < .01) gl_Position = vec4(2., 2., 2., 1.);
+      }`;
+    const fs = `#version 300 es
+      precision mediump float; uniform sampler2D atlas; in vec4 col; flat in float digit; out vec4 o;
+      void main() { float m = texture(atlas, vec2((digit + gl_PointCoord.x) / 10., gl_PointCoord.y), -.5).a * col.a; o = vec4(col.rgb * m, m); }`;
+    const prog = gl.createProgram()!;
+    for (const [type, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]] as const) {
+      const sh = gl.createShader(type)!; gl.shaderSource(sh, src); gl.compileShader(sh); gl.attachShader(prog, sh);
+    }
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { console.error(gl.getProgramInfoLog(prog)); scene.classList.remove('live'); return; }
+    gl.useProgram(prog);
+    const u = (name: string) => gl.getUniformLocation(prog, name);
+    const U = Object.fromEntries(['res', 'mid', 'mouse', 'look', 't', 'time', 'dpr', 'push', 'intro', 'loose', 'alive'].map(n => [n, u(n)]));
+
+    // All ten digits on one texture.
+    await document.fonts.load('800 100px "Onest Variable"').catch(() => {});
+    const sheet = document.createElement('canvas'); sheet.width = 1280; sheet.height = 128;
+    const ink = sheet.getContext('2d')!; ink.font = '800 136px "Onest Variable", sans-serif'; ink.textAlign = 'center'; ink.fillStyle = '#fff';
+    for (let i = 0; i < 10; i++) ink.fillText(String(i), i * 128 + 64, 113);
+    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, sheet); gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+
+    const seedBuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, seedBuf); gl.bufferData(gl.ARRAY_BUFFER, seeds, gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(4); gl.vertexAttribPointer(4, 2, gl.FLOAT, false, 0, 0);
+    const bufs = [0, 1, 2, 3].map(() => gl.createBuffer());
+
+    let W = 0, H = 0, dpr = 1, mid = [0, 0];
+    function layout() {
+      W = stage.clientWidth; H = stage.clientHeight; dpr = Math.min(devicePixelRatio || 1, 2);
+      canvas.width = W * dpr; canvas.height = H * dpr; gl.viewport(0, 0, canvas.width, canvas.height);
+      const wide = W > 800, side = wide ? Math.max(24, (W - 1280) / 2) : 18;
+      const box = wide ? { x: W * .48, y: 110, w: W * .52 - side, h: H - 190 } : { x: side, y: H * .44, w: W - side * 2, h: H * .56 - 74 };
+      mid = [box.x + box.w / 2, box.y + box.h / 2];
+      // Each digit: x, y, depth, size, red, green, blue, opacity.
+      const fill = (n: number, f: (i: number) => number[]) => { const d = new Float32Array(N * 8); for (let i = 0; i < N; i++) d.set(f(i), i * 8); gl.bindBuffer(gl.ARRAY_BUFFER, bufs[n]); gl.bufferData(gl.ARRAY_BUFFER, d, gl.STATIC_DRAW); };
+
+      const share = Math.min(.5, W * H / 4.2e6) * 7288 / N;
+      fill(0, i => {
+        const [x0, y0, q, z, l] = rnd.subarray(i * 5, i * 5 + 5), x = (x0 * 1.1 - .05) * W, y = (y0 * 1.1 - .05) * H;
+        const text = y < 92 || (wide ? x < W * .5 : y < H * .56 || y > H - 70);
+        const big = z ** 26, shown = q < share;
+        return [x, y, z, 11 + z * 13 + big * (wide ? 110 : 60), ...(l > .93 && !text ? yellow : white), !shown ? 0 : text ? .09 : l > .93 ? 1 : .3 + z * .6];
+      });
+
+      const cell = wide ? 21 : 17, per = Math.floor(box.w / cell), lines = Math.floor(box.h / (cell * 1.25)), M = Math.min(N, per * lines);
+      const left = box.x + (box.w - per * cell) / 2;
+      fill(1, i => {
+        const c = i % M % per, l = Math.floor(i % M / per), gap = c % 5 === 4;
+        return [left + (c + .5) * cell, box.y + (l + .5) * cell * 1.25, 0, cell * .92, ...white, i >= M || gap ? 0 : l === 0 ? 1 : .62];
+      });
+
+      const heights = [.34, .5, .42, .63, .55, .8, 1], bw = box.w / heights.length, d = wide ? 12.5 : 9, across = Math.floor(bw * .78 / d);
+      const spots = heights.flatMap((h, b) => { const up = Math.floor(box.h * h / d); return Array.from({ length: across * up }, (_, j) => [box.x + bw * b + (bw - across * d) / 2 + (j % across + .5) * d, box.y + box.h - (Math.floor(j / across) + .5) * d, b]); });
+      fill(2, i => { const [x, y, b] = spots[i % spots.length]; return [x, y, 0, d * 1.15, ...(b === 6 ? yellow : white), i >= spots.length ? 0 : b === 6 ? 1 : .5]; });
+
+      const tall = Math.min(wide ? H - 96 : H * (live ? .6 : .5), box.w * 1.06 * rows / cols), px = tall / rows, fx = box.x + (box.w - px * cols) / 2;
+      fill(3, i => { const [c, l, r, g, b] = face[order[i]]; return [fx + (c + .5) * px, H - tall + (l + .5) * px, depth(c / cols, l / rows), px * (1.4 + .35 * g), r, g, b, 1]; });
+    }
+    new ResizeObserver(() => { layout(); if (!live) draw(0); }).observe(stage);
+
+    const point = (n: number, at: number) => { gl.bindBuffer(gl.ARRAY_BUFFER, bufs[n]); gl.enableVertexAttribArray(at); gl.vertexAttribPointer(at, 4, gl.FLOAT, false, 32, 0); gl.enableVertexAttribArray(at + 1); gl.vertexAttribPointer(at + 1, 4, gl.FLOAT, false, 32, 16); };
+    let now = live ? 0 : 3, mx = -999, my = -999, push = 0, want = 0, lx = 0, ly = 0, born = performance.now(), last = born;
+
+    // Where the scroll position sits between the four pictures, with a pause on each one.
+    const target = () => {
+      const p = Math.min(3, Math.max(0, -scene.getBoundingClientRect().top / (scene.offsetHeight - H) * 3.4)), i = Math.min(2, Math.floor(p));
+      return i + Math.min(1, Math.max(0, (p - i - .2) / .6));
+    };
+    function draw(ms: number) {
+      const i = Math.min(2, Math.floor(now)), time = ms / 1000;
+      point(i, 0); point(i + 1, 2);
+      gl.uniform2f(U.res, W, H); gl.uniform2f(U.mid, mid[0], mid[1]); gl.uniform2f(U.mouse, mx, my); gl.uniform2f(U.look, lx, ly);
+      gl.uniform1f(U.t, now - i); gl.uniform1f(U.time, time); gl.uniform1f(U.dpr, dpr); gl.uniform1f(U.push, push);
+      gl.uniform1f(U.intro, live ? Math.min(1, (ms - born) / 2200) : 1);
+      gl.uniform1f(U.loose, i === 0 ? 1 : 0); gl.uniform1f(U.alive, Math.max(0, now - 2));
+      gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.POINTS, 0, N);
+      const dark = Math.min(1, Math.max(0, (now - 2) * 1.4)), mix = (a: number, b: number) => Math.round(a + (b - a) * dark);
+      stage.style.backgroundColor = `rgb(${mix(47, 18)} ${mix(75, 22)} ${mix(255, 41)})`;
+      past.style.visibility = now > 2.6 ? 'hidden' : '';
+      if (live) caps.forEach((c, n) => { const o = Math.max(0, 1 - Math.abs(now - n) * 3.2); c.style.opacity = String(o); c.style.translate = `0 ${(n - now) * 60}px`; c.style.pointerEvents = o > .5 ? '' : 'none'; });
+    }
+    layout();
+    if (!live) { draw(0); return; }
+
+    addEventListener('pointermove', e => {
+      if (e.pointerType !== 'mouse') return;
+      const b = stage.getBoundingClientRect(); mx = e.clientX - b.left; my = e.clientY - b.top; want = my >= 0 && my <= H ? 1 : 0;
+    }, { passive: true });
+    document.documentElement.addEventListener('pointerleave', () => { want = 0; });
+    caps[0].addEventListener('focusin', () => { if (now > .3) scrollTo({ top: 0 }); });
+
+    let frame = 0;
+    function tick(ms: number) {
+      const dt = Math.min(.05, Math.max(0, ms - last) / 1000), ease = 1 - Math.exp(-dt * 7); last = ms;
+      now += (target() - now) * ease; push += (want - push) * ease;
+      // Follow the mouse, or sway gently when there isn't one.
+      const slow = ease * .5; lx += ((want ? mx / W * 2 - 1 : Math.sin(ms / 1500) * .8) - lx) * slow; ly += ((want ? my / H * 2 - 1 : Math.cos(ms / 1900) * .4) - ly) * slow;
+      draw(ms); frame = requestAnimationFrame(tick);
+    }
+    born = last = performance.now(); now = target();
+    new IntersectionObserver(([e]) => { cancelAnimationFrame(frame); if (e.isIntersecting) { last = performance.now(); frame = requestAnimationFrame(tick); } }).observe(stage);
+    canvas.addEventListener('webglcontextlost', () => { cancelAnimationFrame(frame); scene.classList.remove('live'); caps.forEach(c => c.removeAttribute('style')); });
+  }
+</script>
+
+<style>
+  .stage { position: relative; height: 100vh; height: 100svh; min-height: 520px; overflow: hidden; background: var(--ink); color: #fff; }
+  .live { height: 400vh; height: 400svh; } .live .stage { position: sticky; top: 0; background: var(--blue); }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .cap { position: absolute; left: max(20px, 50vw - 640px); width: min(42vw, 560px); top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: center; gap: 24px; pointer-events: none; opacity: 0; }
+  .cap.first { opacity: 1; pointer-events: auto; } .cap:not(.first) { visibility: hidden; } .live .cap { visibility: visible; }
+  h1, .big { font-size: clamp(44px, 6.2vw, 92px); line-height: .98; font-weight: 800; letter-spacing: -.04em; text-wrap: balance; }
+  .cap p:not(.big) { font-size: 20px; max-width: 36ch; }
+  .go { display: flex; flex-wrap: wrap; gap: 10px; } .go .btn { background: #fff; color: var(--ink); } .go .btn + .btn { background: none; color: #fff; box-shadow: inset 0 0 0 2px #fff; } .go .btn:hover { background: var(--yellow); color: var(--ink); box-shadow: none; }
+  .past { position: absolute; left: max(20px, 50vw - 640px); bottom: 14px; min-height: 44px; display: flex; align-items: center; font-size: 15px; font-weight: 500; text-decoration: underline; text-underline-offset: 4px; } .past:hover { color: var(--yellow); }
+  .scene:not(.live) .past { display: none; } .stage :focus-visible { outline-color: var(--yellow); }
+  @media (max-width: 800px) {
+    .cap { left: 18px; width: calc(100% - 36px); top: 128px; bottom: auto; gap: 16px; } .cap p:not(.big) { font-size: 17px; }
+    h1, .big { font-size: clamp(38px, 11vw, 64px); } .past { left: 18px; bottom: 6px; }
+  }
+</style>

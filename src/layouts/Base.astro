@@ -1,0 +1,35 @@
+---
+import '@fontsource-variable/onest/index.css';
+import '../styles/global.css';
+import Head from '../components/Head.astro';
+import { links } from '../site.js';
+const at = Astro.url.pathname;
+const nav = [['Articles', '/articles/'], ['Courses', links.courses], ['YouTube', links.youtube], ['About', '/about/'], ['Contact', '/contact/']];
+---
+<!doctype html>
+<html lang="en">
+  <head><Head {...Astro.props} /><slot name="head" /></head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class:list={["top", { over: Astro.props.over }]}><div class="wrap">
+      <a class="name" href="/">Dattatray Dagale</a>
+      <nav aria-label="Main">{nav.map(([name, href]) => <a href={href} aria-current={href.startsWith('/') && at.startsWith(href) ? 'page' : undefined}>{name}</a>)}</nav>
+    </div></header>
+    <main id="main"><slot /></main>
+    <footer class="wrap">
+      <span>© {new Date().getFullYear()} Dattatray Dagale</span>
+      <nav aria-label="More">
+        <a href={links.instagram}>Instagram</a><a href={links.linkedin}>LinkedIn</a><a href={links.x}>X</a><a href={links.github}>GitHub</a><a href="/desktop/">Desktop version</a><a href="/rss.xml">RSS</a><a href="/privacy/">Privacy</a>
+      </nav>
+    </footer>
+  </body>
+</html>
+<style>
+  .top .wrap, footer, nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+  .top .wrap { gap: 0 24px; padding-block: 14px; } .name { font-weight: 700; font-size: 18px; }
+  nav { gap: 0 24px; } nav a, .name { min-height: 44px; display: flex; align-items: center; } nav a { font-weight: 500; }
+  nav a:hover { color: var(--blue); } nav a[aria-current] { color: var(--blue); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 7px; }
+  .over { position: absolute; inset: 0 0 auto; z-index: 2; color: #fff; } .over nav a:hover { color: var(--yellow); } .over :focus-visible { outline-color: var(--yellow); }
+  footer { gap: 4px 24px; padding-block: 20px 28px; color: var(--soft); font-size: 15px; } footer nav { justify-content: flex-start; gap: 0 20px; }
+  @media (max-width: 560px) { .top nav { gap: 0 16px; font-size: 15px; } }
+</style>

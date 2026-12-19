@@ -1,0 +1,7 @@
+node_modules
+dist
+.astro
+.DS_Store
+
+# Unfinished articles stay on this Mac.
+src/content/drafts

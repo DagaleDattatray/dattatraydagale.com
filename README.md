@@ -1,0 +1,26 @@
+# dattatraydagale.com
+
+## Write an article
+1. Copy `src/content/articles/_template.md` into `src/content/drafts` and rename it. The drafts folder stays on this Mac and is never uploaded, so back it up yourself. The file name becomes the address: `my-first-sql-project.md` becomes `/articles/my-first-sql-project/`. Don't change it after publishing.
+2. Fill in the title, description, date and topic (`data`, `money`, `career` or `online`), then write below the second `---`.
+3. To publish, remove the `draft: true` line, move the file to `src/content/articles`, and push.
+
+## See the site on your Mac
+Run `npm install` once, then `npm run dev`. Drafts are visible here and never on the published site.
+
+## Change links, topics or courses
+Edit `src/site.js`.
+
+## Publishing
+Each push to `main` rebuilds the site. It also rebuilds every morning to pick up new YouTube videos. GitHub may pause that daily run if the repository has no activity for 60 days. You can switch it back on from the Actions tab.
+If YouTube can't be reached, the site uses the list in `src/data/videos.json`.
+
+## The opening animation
+
+The home page opens with numbers that turn into a table, a chart and your portrait as you scroll. It lives in `src/components/Numbers.astro`; the words are near the top of that file. People who have turned off animations on their device see a still version.
+
+The portrait is stored as numbers in `src/data/portrait-numbers.json`. Changing it needs a new photo, a cut-out mask of it, and `node scripts/portrait-numbers.mjs mask.png`.
+
+## The jargon box
+
+The words are in `src/data/words.json`. Copy a line, change the word and its plain meaning, and keep a comma after every line except the last. The first word in the list shows first.

@@ -1,0 +1,24 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import portrait from '../assets/portrait.jpg';
+import { links } from '../site.js';
+---
+<Base title="About" description="Who Dattatray Dagale is: a data analyst from Kalyan with an M.A. in Business Economics who writes, teaches and makes videos.">
+  <div class="page">
+    <div class="head"><div><h1>Hi, I'm Dattatray.</h1><p class="intro">I'm a data analyst from Kalyan who writes, teaches and makes videos.</p></div><Image src={portrait} alt="Dattatray Dagale in a dark blazer and glasses" width={360} /></div>
+    <div class="prose">
+      <p>I studied economics, finishing with an M.A. in Business Economics from the University of Mumbai. Today I work with financial data, and I enjoy turning numbers into decisions.</p>
+      <p>I started my blog in 2021 to share what I was learning. Since then I've built free courses on SQL, Python, Power BI, Tableau, statistics and financial markets, and I now make YouTube videos too.</p>
+      <h2>Why this site exists</h2>
+      <p>This is where I publish my own work in my own words: what I tried, what the numbers said and what I'd do differently. I plan to keep it going for a long time.</p>
+      <p>I believe the Gītā and a good spreadsheet have something in common: both help you see clearly and act well.</p>
+      <h2>Where to start</h2>
+      <ul><li><a href="/articles/">Read my articles</a></li><li><a href={links.courses}>Take a free course</a></li><li><a href={links.youtube}>Watch my videos</a></li><li><a href="/contact/">Work with me</a></li></ul>
+    </div>
+  </div>
+</Base>
+<style>
+  .head { display: grid; grid-template-columns: minmax(0, 1fr) 220px; gap: 36px; align-items: center; margin-bottom: 36px; } .head img { width: 100%; height: auto; aspect-ratio: 4/5; object-fit: cover; border-radius: 22px; }
+  @media (max-width: 600px) { .head { grid-template-columns: minmax(0, 1fr); gap: 24px; } .head img { max-width: 240px; } }
+</style>

@@ -1,0 +1,10 @@
+[
+  { "word": "Inflation", "plain": "Prices rising over time, so the same ₹100 buys a little less each year." },
+  { "word": "Repo rate", "plain": "The interest rate the Reserve Bank charges banks for short loans. When it goes up, home loan EMIs often follow." },
+  { "word": "Median", "plain": "The middle value when you line everything up in order. One billionaire can pull up an average, but barely moves the median." },
+  { "word": "Fiscal deficit", "plain": "The gap when a government spends more in a year than it earns. It borrows to fill it." },
+  { "word": "Compounding", "plain": "Earning returns on your past returns. Money grows slowly at first, then fast." },
+  { "word": "Correlation", "plain": "Two things that tend to move together. It doesn't prove that one causes the other." },
+  { "word": "GDP", "plain": "The value of everything a country produces in a year, added up into one number." },
+  { "word": "Current account deficit", "plain": "When a country pays the rest of the world more than it earns from it, mostly through trade." }
+]

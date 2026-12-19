@@ -1,0 +1,33 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { links, topics } from '../../site.js';
+import { formatDate, getArticles } from '../../lib/articles.js';
+
+export async function getStaticPaths() {
+  const all = await getArticles();
+  return all.map(article => ({ params: { slug: article.id }, props: { article, more: all.filter(a => a !== article).sort((a, b) => (b.data.topic === article.data.topic) - (a.data.topic === article.data.topic)).slice(0, 2) } }));
+}
+const { article, more } = Astro.props;
+const { title, description, date, updated, topic, draft } = article.data;
+const { Content } = await render(article);
+const schema = { '@context': 'https://schema.org', '@type': 'Article', headline: title, description, datePublished: date, dateModified: updated ?? date, author: { '@type': 'Person', name: 'Dattatray Dagale', url: Astro.site }, mainEntityOfPage: new URL(Astro.url.pathname, Astro.site) };
+---
+<Base title={title} description={description} type="article" date={date} noindex={draft}>
+  <script is:inline slot="head" type="application/ld+json" set:html={JSON.stringify(schema).replace(/</g, '\\u003c')} />
+  <article class="page">
+    {draft && <p class="draft"><b>Draft.</b> Only you can see this. The README explains how to publish it.</p>}
+    <p class="meta"><span class="tag">{topics[topic]}</span> {formatDate(date)}{updated && `, updated ${formatDate(updated)}`}</p>
+    <h1>{title}</h1>
+    <p class="intro">{description}</p>
+    <div class="prose"><Content /></div>
+    <aside><p><b>Thanks for reading.</b> If you have a question or disagree with something, <a href={links.linkedin}>tell me on LinkedIn</a>.</p></aside>
+    {more.length > 0 && <nav aria-label="More articles"><h2>Read next</h2>{more.map(a => <a href={`/articles/${a.id}/`}>{a.data.title}</a>)}</nav>}
+  </article>
+</Base>
+<style>
+  h1 { font-size: clamp(34px, 4.6vw, 52px); line-height: 1.06; } .meta { color: var(--soft); margin-bottom: 14px; } .prose { margin-top: 34px; }
+  .draft { background: var(--yellow); border-radius: 12px; padding: 12px 16px; margin-bottom: 24px; }
+  aside { background: var(--ink); color: #fff; border-radius: 22px; padding: 26px; margin-top: 52px; font-size: 18px; } aside a { color: var(--yellow); text-decoration: underline; text-underline-offset: 4px; }
+  nav { margin-top: 40px; } nav h2 { font-size: 22px; margin-bottom: 10px; } nav a { display: block; border-top: 1px solid var(--line); padding: 14px 0; font-weight: 600; font-size: 18px; } nav a:hover { color: var(--blue); }
+</style>

@@ -1,0 +1,55 @@
+---
+// "What will ₹100 be worth?" Steady yearly price rise, so: buys = 100 / (1 + rate)^years, costs = 100 * (1 + rate)^years.
+const rate = 6, years = 20, grow = (1 + rate / 100) ** years;
+const buys = Math.round(100 / grow), costs = Math.round(100 * grow);
+---
+<section class="calc" id="calculator" aria-labelledby="calc-title">
+  <div class="wrap">
+    <div>
+      <h2 id="calc-title">What will your ₹100 be worth?</h2>
+      <p class="lead">Prices go up a little every year, so the same note buys less. Move the sliders to see how much less.</p>
+      <label for="rate"><span>Prices rise each year by</span><output id="rate-out" for="rate">{rate}%</output></label>
+      <input type="range" id="rate" min="1" max="12" step="0.5" value={rate} autocomplete="off">
+      <label for="years"><span>Years from now</span><output id="years-out" for="years">{years}</output></label>
+      <input type="range" id="years" min="1" max="40" step="1" value={years} autocomplete="off">
+    </div>
+    <div class="card">
+      <div class="nums">
+        <p><b id="buys">₹{buys}</b>is all your ₹100 will buy, in today's money</p>
+        <p><b id="costs">₹{costs}</b>is what ₹100 of shopping will cost you then</p>
+      </div>
+      <div class="notes" id="notes" aria-hidden="true">{Array.from({ length: 100 }, (_, i) => <i class:list={{ gone: i >= buys }}>₹</i>)}</div>
+      <p class="fine">Each ₹ is one rupee of your ₹100. Real prices don't rise evenly, so this shows the idea and isn't a forecast.</p>
+    </div>
+  </div>
+</section>
+
+<script>
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const rate = $<HTMLInputElement>('rate'), years = $<HTMLInputElement>('years'), notes = [...$('notes').children];
+  const rupees = (n: number) => '₹' + Math.round(n).toLocaleString('en-IN');
+  function update() {
+    const n = +years.value, grow = (1 + +rate.value / 100) ** n, buys = 100 / grow;
+    $('rate-out').textContent = rate.value + '%'; $('years-out').textContent = years.value;
+    rate.setAttribute('aria-valuetext', rate.value + ' percent'); years.setAttribute('aria-valuetext', n + (n === 1 ? ' year' : ' years'));
+    $('buys').textContent = rupees(buys); $('costs').textContent = rupees(100 * grow);
+    notes.forEach((e, i) => e.classList.toggle('gone', i >= Math.round(buys)));
+  }
+  rate.addEventListener('input', update); years.addEventListener('input', update); update();
+</script>
+
+<style>
+  .calc { background: var(--yellow); padding-block: clamp(56px, 8vw, 104px); }
+  .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: clamp(32px, 5vw, 72px); align-items: center; }
+  h2 { font-size: clamp(38px, 5vw, 68px); line-height: 1; font-weight: 800; letter-spacing: -.035em; text-wrap: balance; }
+  .lead { font-size: 19px; max-width: 40ch; margin: 20px 0 28px; }
+  label { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-weight: 600; margin-top: 14px; } output { font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  input { display: block; width: 100%; height: 44px; margin: 0; accent-color: var(--ink); cursor: pointer; } input:focus-visible { outline-offset: 0; border-radius: 8px; }
+  .card { background: #fff; border-radius: 22px; padding: clamp(20px, 3vw, 36px); }
+  .nums { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; line-height: 1.4; } .nums b { display: block; font-size: clamp(40px, 5vw, 68px); line-height: 1.05; font-weight: 800; letter-spacing: -.04em; font-variant-numeric: tabular-nums; margin-bottom: 6px; } .nums p:first-child b { color: var(--blue); }
+  .notes { display: grid; grid-template-columns: repeat(20, 1fr); gap: 2px; margin: 28px 0 18px; } .notes i { font-style: normal; font-weight: 800; font-size: clamp(17px, 1.7vw, 22px); line-height: 1.5; text-align: center; color: var(--blue); transition: color .25s, transform .25s; } .notes .gone { color: #DADDE8; transform: scale(.72); }
+  .fine { font-size: 15px; color: var(--soft); }
+  @media (max-width: 860px) { .wrap { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 560px) { .lead { font-size: 17px; margin: 16px 0 18px; } .nums { gap: 14px; font-size: 15px; } .notes i { font-size: 14px; } }
+  @media (prefers-reduced-motion: reduce) { .notes i { transition: none; } }
+</style>
