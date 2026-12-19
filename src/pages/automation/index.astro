@@ -1,0 +1,35 @@
+---
+// Lists every file in src/content/automations, newest number first. The newest one gets the big panel.
+import Base from '../../layouts/Base.astro';
+import Flow from '../../components/Flow.astro';
+import { formatDate, getAutomations } from '../../lib/articles.js';
+const [latest, ...older] = await getAutomations();
+const url = a => `/automation/${a.id}/`;
+---
+<Base title="Automation" description="Small automations you can copy, posted one by one. Each has a diagram, the code, the setup steps and what can go wrong.">
+  <header class="wrap">
+    <h1>Automations you can copy</h1>
+    <div><p>I post these one by one. Each has a diagram, the code and the steps to set it up.</p><a href="/automation/guide/">New to this? Start here</a></div>
+  </header>
+  {latest && <section class="wrap" aria-labelledby="latest"><div class="panel">
+    <p class="meta"><span class="tag">Latest</span> {latest.data.tool}, {formatDate(latest.data.date)}{latest.data.draft && <span class="tag">Draft, only you can see this</span>}</p>
+    <h2 id="latest"><a href={url(latest)}>{latest.data.title}</a></h2><p class="say">{latest.data.description}</p>
+    <Flow steps={latest.data.steps} />
+    <a class="btn" href={url(latest)}>{latest.data.code ? 'See how, with the code' : 'See how'}</a>
+  </div></section>}
+  {older.length > 0 && <section class="wrap list" aria-label="Earlier automations">{older.map(a => <a href={url(a)}>
+    <b class="no" aria-hidden="true">{a.data.number}</b>
+    <div><h2>{a.data.title}</h2><p>{a.data.description}</p></div>
+    <p class="side"><b>{a.data.tool}</b>{formatDate(a.data.date)}{a.data.draft && <span class="tag">Draft</span>}</p>
+  </a>)}</section>}
+  <section class="wrap"><div class="guide"><div><h2>Is your boring job worth automating?</h2><p>Work it out with the calculator, then pick a tool from the comparison table.</p></div><a class="btn" href="/automation/guide/">Open the guide</a></div></section>
+</Base>
+<style>
+  header { display: grid; grid-template-columns: 1.5fr 1fr; gap: 20px clamp(32px, 6vw, 96px); align-items: end; padding-block: clamp(24px, 4vw, 56px) clamp(28px, 3.6vw, 48px); } h1 { font-size: clamp(44px, 7vw, 100px); } header p { font-size: clamp(18px, 1.6vw, 21px); color: var(--soft); } header a { display: inline-flex; align-items: center; min-height: 44px; margin-top: 6px; font-weight: 600; text-decoration: underline; text-underline-offset: 6px; } header a:hover { color: var(--blue); }
+  h2 { font-size: clamp(32px, 4.6vw, 64px); line-height: 1.02; font-weight: 800; letter-spacing: -.035em; text-wrap: balance; max-width: 19ch; }
+  .meta { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; margin-bottom: 18px; } .say { font-size: clamp(18px, 1.6vw, 21px); max-width: 54ch; margin: 16px 0 clamp(32px, 4vw, 52px); } .panel h2 a:hover { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 8px; } .panel .btn { background: #fff; color: var(--ink); margin-top: clamp(28px, 3.4vw, 44px); } .panel .btn:hover { background: var(--yellow); }
+  .list { margin-top: clamp(28px, 4vw, 56px); } .list > a { display: grid; grid-template-columns: clamp(80px, 12vw, 168px) minmax(0, 1fr) 150px; gap: 8px 28px; align-items: center; padding: clamp(22px, 3vw, 38px) 0; border-top: 2px solid var(--ink); } .list > a:last-child { border-bottom: 2px solid var(--ink); }
+  .no { font-size: clamp(72px, 10vw, 140px); line-height: .8; font-weight: 800; letter-spacing: -.05em; color: var(--blue); } .list h2 { font-size: clamp(25px, 2.7vw, 38px); line-height: 1.1; max-width: 26ch; } .list div p { color: var(--soft); font-size: 18px; max-width: 58ch; margin-top: 10px; } .side { color: var(--soft); font-size: 15px; } .side b { display: block; color: var(--ink); font-size: 16px; } .list > a:hover h2 { color: var(--blue); }
+  .guide { display: flex; flex-wrap: wrap; gap: 20px 40px; align-items: center; justify-content: space-between; background: var(--yellow); border-radius: 22px; padding: clamp(24px, 3.6vw, 48px); margin-block: clamp(36px, 5vw, 64px) 40px; } .guide h2 { font-size: clamp(28px, 3.2vw, 44px); } .guide p { margin-top: 10px; font-size: 18px; }
+  @media (max-width: 860px) { header { grid-template-columns: minmax(0, 1fr); } .list > a { grid-template-columns: 62px minmax(0, 1fr); gap: 10px 14px; align-items: start; } .no { font-size: 72px; } .side { grid-column: 2; } .side b { display: inline; margin-right: 10px; } }
+</style>

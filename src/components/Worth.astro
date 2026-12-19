@@ -1,0 +1,30 @@
+---
+// "Is it worth automating?" saved = (minutes - checking) x times x 12 / 60, and payback = set-up hours / saved per month.
+const fields = [['mins', 'Minutes it takes by hand', 5, 180, 5, 30], ['times', 'Times you do it each month', 1, 60, 1, 4], ['check', "Minutes you'd still spend checking", 0, 30, 1, 5], ['setup', 'Hours to set it up', 1, 60, 1, 6]];
+---
+<section class="worth" id="worth" aria-labelledby="worth-title">
+  <div><h2 id="worth-title">Is it worth automating?</h2><p>Some jobs aren't. Put in your own numbers before you spend a weekend on it.</p>
+    {fields.map(([id, name, min, max, step, value]) => <><label for={id}><span>{name}</span><output for={id}>{value}</output></label><input type="range" id={id} min={min} max={max} step={step} value={value} autocomplete="off"></>)}
+  </div>
+  <div class="card" aria-live="polite"><p><b id="saved">20</b><span>hours saved every year</span></p><p><b id="back">3.6</b><span id="back-text">months until the set-up time pays for itself</span></p><p id="say">Worth it. You get your time back within a year.</p></div>
+</section>
+<script>
+  const root = document.getElementById('worth')!, get = (id: string) => root.querySelector<HTMLElement>('#' + id)!;
+  const inputs = [...root.querySelectorAll('input')], show = (n: number) => n.toLocaleString('en-IN', { maximumFractionDigits: n < 10 ? 1 : 0 });
+  function draw() {
+    inputs.forEach(i => { root.querySelector(`output[for=${i.id}]`)!.textContent = i.value; });
+    const [mins, times, check, setup] = inputs.map(i => +i.value), saved = (mins - check) * times / 5, months = setup / (saved / 12);
+    get('saved').textContent = show(Math.max(0, saved));
+    get('back').textContent = saved <= 0 ? 'Never' : months > 36 ? show(months / 12) : months < 1 ? 'Under 1' : show(months);
+    get('back-text').textContent = saved <= 0 ? 'because checking takes as long as the job' : (months > 36 ? 'years' : months < 1 ? 'month' : 'months') + ' until the set-up time pays for itself';
+    get('say').textContent = saved <= 0 ? "Don't automate this one. Make the checking quicker first." : months <= 12 ? 'Worth it. You get your time back within a year.' : months <= 36 ? 'Maybe. Try automating only the slowest step.' : 'Probably not, unless mistakes in this job are costly.';
+  }
+  inputs.forEach(i => i.addEventListener('input', draw)); draw();
+</script>
+<style>
+  h2 { font-size: clamp(34px, 4.4vw, 60px); line-height: 1.02; font-weight: 800; letter-spacing: -.035em; text-wrap: balance; margin-bottom: 16px; }
+  .worth { scroll-margin-top: 32px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 72px); align-items: center; } .worth > div > p { color: var(--soft); font-size: 18px; margin-bottom: 18px; max-width: 44ch; }
+  label { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-weight: 600; margin-top: 8px; } output { font-size: 24px; font-weight: 800; font-variant-numeric: tabular-nums; } input { display: block; width: 100%; height: 44px; margin: 0; accent-color: var(--blue); cursor: pointer; }
+  .card { background: var(--yellow); border-radius: 22px; padding: clamp(24px, 4vw, 44px); display: grid; gap: 22px; } .card b { display: block; font-size: clamp(60px, 7.5vw, 104px); line-height: 1; font-weight: 800; letter-spacing: -.04em; font-variant-numeric: tabular-nums; } .worth .card p { color: var(--ink); margin: 0; } .worth .card #say { font-weight: 700; border-top: 2px solid var(--ink); padding-top: 18px; min-height: 5em; }
+  @media (max-width: 860px) { .worth { grid-template-columns: minmax(0, 1fr); } }
+</style>

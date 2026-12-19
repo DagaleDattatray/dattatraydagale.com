@@ -1,0 +1,23 @@
+[
+  {
+    "id": "clock",
+    "title": "Let the clock do it",
+    "text": "For a job you repeat every day, week or month. Write the steps down once, and the computer follows them at the time you choose.",
+    "good": "Reports, backups and website updates",
+    "keep": "Deciding what's worth sending"
+  },
+  {
+    "id": "approve",
+    "title": "Prepare, approve, then send",
+    "text": "For anything other people will see. The computer does the preparing and the sending, and nothing leaves without your yes.",
+    "good": "Social posts, emails and invoices",
+    "keep": "Reading it before you say yes"
+  },
+  {
+    "id": "split",
+    "title": "Split, work, join",
+    "text": "For a job that's too big or slow to do in one go. Cut it into small pieces, work on them at the same time, then put them back together.",
+    "good": "Long documents, translations and big spreadsheets",
+    "keep": "Checking the finished result"
+  }
+]

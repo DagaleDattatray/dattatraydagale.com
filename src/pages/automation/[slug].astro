@@ -1,0 +1,70 @@
+---
+import { render } from 'astro:content';
+import { Code } from 'astro:components';
+import Base from '../../layouts/Base.astro';
+import Flow from '../../components/Flow.astro';
+import { links } from '../../site.js';
+import patterns from '../../data/patterns.json';
+import { formatDate, getAutomations } from '../../lib/articles.js';
+
+export async function getStaticPaths() {
+  const all = await getAutomations();
+  return all.map((a, i) => ({ params: { slug: a.id }, props: { a, near: [['Newer', all[i - 1]], ['Older', all[i + 1]]].filter(([, n]) => n) } }));
+}
+const { a, near } = Astro.props;
+const { number, title, description, date, tool, pattern, needs, steps, code, draft } = a.data;
+const { Content, headings } = await render(a);
+// A long post gets a list of its sections beside it, and its code at the end. A short one shows both side by side.
+const parts = headings.filter(h => h.depth === 2), long = parts.length > 3;
+const files = import.meta.glob('../../examples/*', { query: '?raw', import: 'default', eager: true });
+const source = code && files[`../../examples/${code}`];
+if (code && !source) throw new Error(`${a.id}: there is no file called ${code} in src/examples.`);
+const cover = `/automation/${a.id}/cover.jpg`;
+const schema = { '@context': 'https://schema.org', '@type': 'TechArticle', headline: title, description, image: new URL(cover, Astro.site), datePublished: date, author: { '@type': 'Person', name: 'Dattatray Dagale', url: Astro.site }, mainEntityOfPage: new URL(Astro.url.pathname, Astro.site) };
+---
+<Base title={title} description={description} type="article" date={date} noindex={draft} cover={cover} coverAlt={a.data.cover ?? title}>
+  <script is:inline slot="head" type="application/ld+json" set:html={JSON.stringify(schema).replace(/</g, '\\u003c')} />
+  <article class="wrap">
+    <a class="back" href="/automation/">All automations</a>
+    {draft && <p><span class="tag">Draft, only you can see this</span></p>}
+    <h1>{title}</h1>
+    <p class="intro">{description}</p>
+    <div class:list={['panel', ['', 'dark', 'sun'][number % 3]]}><h2>How it works</h2><Flow steps={steps} /></div>
+    <div class:list={['body', { two: source || long, long }]}>
+      {source && !long && <div class="code" id="code"><div><h2>The code</h2><button type="button">Copy</button></div><Code code={source.trim()} lang={code.endsWith('.py') ? 'python' : 'js'} theme="github-dark-default" wrap /></div>}
+      <div>
+        <dl><div><dt>You need</dt><dd>{needs}</dd></div><div><dt>Tool</dt><dd>{tool}</dd></div><div><dt>Pattern</dt><dd><a href={`/automation/guide/#${pattern}`}>{patterns.find(p => p.id === pattern).title}</a></dd></div><div><dt>Posted</dt><dd>{formatDate(date)}</dd></div></dl>
+        {long && <nav class="parts" aria-label="In this guide"><b>In this guide</b>{parts.map(h => <a href={`#${h.slug}`}>{h.text}</a>)}{source && <a href="#code">The full code</a>}</nav>}
+        {!long && <div class="prose"><Content /></div>}
+      </div>
+      {long && <div class="prose"><Content /></div>}
+    </div>
+    {source && long && <div class="code end" id="code"><div><h2>The code</h2><button type="button">Copy</button></div><Code code={source.trim()} lang={code.endsWith('.py') ? 'python' : 'js'} theme="github-dark-default" wrap /></div>}
+    <p class="ask"><b>Did it work for you?</b> If you get stuck, <a href={links.linkedin}>ask me on LinkedIn</a>.</p>
+    {near.length > 0 && <nav aria-label="More automations">{near.map(([word, n]) => <a href={`/automation/${n.id}/`}><small>{word}</small>{n.data.title}</a>)}</nav>}
+  </article>
+</Base>
+<script>
+  document.querySelector<HTMLButtonElement>('.code button')?.addEventListener('click', async e => {
+    const b = e.currentTarget as HTMLButtonElement, code = document.querySelector('.code pre')!;
+    try { await navigator.clipboard.writeText(code.textContent!); b.textContent = 'Copied'; }
+    catch { getSelection()!.selectAllChildren(code); b.textContent = 'Selected, now copy'; }
+    setTimeout(() => { b.textContent = 'Copy'; }, 2000);
+  });
+</script>
+<style>
+  article { padding-block: clamp(12px, 2vw, 28px) 48px; } .back { display: inline-flex; align-items: center; min-height: 44px; margin-bottom: 8px; font-weight: 600; color: var(--blue); } .back:hover { text-decoration: underline; }
+  h1 { font-size: clamp(38px, 5.4vw, 76px); max-width: 17ch; } .intro { font-size: clamp(18px, 1.7vw, 22px); color: var(--soft); max-width: 56ch; margin: 20px 0 clamp(28px, 3.4vw, 44px); }
+  .panel h2 { font-size: 26px; letter-spacing: -.02em; margin-bottom: 28px; }
+  .body { margin-top: clamp(36px, 5vw, 64px); max-width: 720px; } .two { max-width: none; display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 40px clamp(32px, 4vw, 60px); align-items: start; }
+  .code { position: sticky; top: 20px; background: #0B0E1C; color: #fff; border-radius: 22px; padding: 16px 12px 12px; } .code > div { display: flex; justify-content: space-between; align-items: center; padding: 0 8px 0 14px; } .code h2 { font-size: 22px; } .code button { min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: #fff; color: var(--ink); font-weight: 600; } .code button:hover { background: var(--yellow); }
+  .code :global(pre) { margin: 0; padding: 14px; font-size: 14px; line-height: 1.65; background: none !important; overflow-wrap: break-word; }
+  dl { margin: 0 0 32px; border-top: 2px solid var(--ink); } dl div { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--line); } dt { color: var(--soft); } dd { margin: 0; font-weight: 600; } dd a { color: var(--blue); text-decoration: underline; text-underline-offset: 4px; }
+  .prose :global(h2) { font-size: 27px; line-height: 1.2; letter-spacing: -.02em; } .prose > :global(h2:first-child) { margin-top: 0; } .prose { line-height: 1.6; }
+  .ask { background: var(--tile); border-radius: 22px; padding: 24px 28px; margin-top: clamp(40px, 5vw, 64px); font-size: 18px; } .ask a { color: var(--blue); text-decoration: underline; text-underline-offset: 4px; }
+  .long { grid-template-columns: 290px minmax(0, 720px); gap: 40px clamp(40px, 7vw, 110px); align-items: stretch; } .long dl { margin-bottom: 24px; } .end { position: static; margin-top: 56px; scroll-margin-top: 20px; }
+  .parts { display: block; margin: 0; position: sticky; top: 24px; } .parts b { display: block; margin-bottom: 6px; } .parts a { display: block; border: 0; padding: 6px 0; font-size: 16px; font-weight: 500; text-wrap: balance; }
+  .prose :global(:is(h2, pre)) { scroll-margin-top: 24px; } .prose :global(video) { display: block; width: 100%; height: auto; border-radius: 18px; background: var(--ink); } .prose :global(td:first-child) { font-weight: 600; } .prose :global(pre) { line-height: 1.6; }
+  nav { display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px; margin-top: 28px; } nav a { border-top: 2px solid var(--ink); padding: 14px 0; font-weight: 600; font-size: 19px; line-height: 1.35; } nav a:hover { color: var(--blue); } small { display: block; color: var(--soft); font-size: 15px; font-weight: 400; }
+  @media (max-width: 860px) { .two, nav { grid-template-columns: minmax(0, 1fr); } .code { position: static; } .parts { position: static; } .parts a { padding: 10px 0; } .code :global(pre) { font-size: 13px; white-space: pre !important; overflow-x: auto; } }
+</style>

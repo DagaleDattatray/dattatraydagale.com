@@ -12,6 +12,7 @@ export const youtubeChannelId = 'UC19GysghdC_APcqST8JXaYg';
 // The keys (data, money...) are what you type as `topic:` in an article.
 export const topics = {
   data: 'Data and AI',
+  automation: 'Automation',
   money: 'Money',
   career: 'Career',
   online: 'Creating online',

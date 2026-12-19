@@ -2,8 +2,19 @@
 
 ## Write an article
 1. Copy `src/content/articles/_template.md` into `src/content/drafts` and rename it. The drafts folder stays on this Mac and is never uploaded, so back it up yourself. The file name becomes the address: `my-first-sql-project.md` becomes `/articles/my-first-sql-project/`. Don't change it after publishing.
-2. Fill in the title, description, date and topic (`data`, `money`, `career` or `online`), then write below the second `---`.
+2. Fill in the title, description, date and topic (`data`, `automation`, `money`, `career` or `online`), then write below the second `---`.
 3. To publish, remove the `draft: true` line, move the file to `src/content/articles`, and push.
+
+## Post an automation
+
+1. Copy `src/content/automations/_template.md`, rename it (the name becomes the address) and give it the next `number`. Work in `src/content/drafts/automations` if you want it to stay on this Mac.
+2. Put the code in `src/examples` and write its file name after `code:`. Test it first. Leave `code` out if there isn't any.
+3. Write exactly four `steps`. `pattern` is `clock`, `approve` or `split`.
+4. Remove `draft: true`, make sure the file is in `src/content/automations`, and push. The highest number becomes the big one on the Automation page.
+
+A post with more than three `##` headings is treated as a long guide: it gets a list of sections, and its code goes at the end. A new sample clip goes in `public/automation`.
+Keep details of your own setup out of it. Check screenshots for passwords, keys and email addresses.
+The guide is `src/pages/automation/guide.astro`. Check its tool limits about once a year. Articles with `topic: automation` are listed at the bottom of it.
 
 ## See the site on your Mac
 Run `npm install` once, then `npm run dev`. Drafts are visible here and never on the published site.

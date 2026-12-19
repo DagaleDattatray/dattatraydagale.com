@@ -12,9 +12,27 @@ const articles = defineCollection({
     cover: z.string().optional(), // a shorter headline for the thumbnail
     date: z.coerce.date(),
     updated: z.coerce.date().optional(),
-    topic: z.enum(['data', 'money', 'career', 'online']),
+    topic: z.enum(['data', 'automation', 'money', 'career', 'online']),
     draft: z.boolean().default(false),
   }),
 });
 
-export const collections = { articles };
+// One file per automation. `code` is the name of a file in src/examples.
+const automations = defineCollection({
+  loader: glob({ pattern: ['automations/[^_]*.md', 'drafts/automations/[^_]*.md'], base: './src/content', generateId: ({ entry }) => entry.replace(/^.*\//, '').replace(/\.md$/, '') }),
+  schema: z.object({
+    number: z.number().int(),
+    title: z.string(),
+    description: z.string(),
+    cover: z.string().optional(),
+    date: z.coerce.date(),
+    tool: z.string(),
+    pattern: z.enum(['clock', 'approve', 'split']),
+    needs: z.string(),
+    steps: z.array(z.tuple([z.string(), z.string()])).length(4),
+    code: z.string().optional(),
+    draft: z.boolean().default(false),
+  }),
+});
+
+export const collections = { articles, automations };
