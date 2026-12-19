@@ -11,8 +11,9 @@ const articles = await getArticles();
     {articles.length ? (
       <div class="all">{articles.map(a => (
         <a href={`/articles/${a.id}/`}>
-          <small>{formatDate(a.data.date)} · {topics[a.data.topic]}{a.data.draft && <span class="tag">Draft, only you can see this</span>}</small>
-          <h2>{a.data.title}</h2><p>{a.data.description}</p>
+          <img src={`/articles/${a.id}/cover.jpg`} width="1200" height="630" alt="" loading="lazy">
+          <div><small>{formatDate(a.data.date)} · {topics[a.data.topic]}{a.data.draft && <span class="tag">Draft, only you can see this</span>}</small>
+          <h2>{a.data.title}</h2><p>{a.data.description}</p></div>
         </a>
       ))}</div>
     ) : (
@@ -21,6 +22,7 @@ const articles = await getArticles();
   </div>
 </Base>
 <style>
-  .all { margin-top: 36px; } .all a { display: block; padding: 24px 0; border-top: 1px solid var(--line); } .all h2 { font-size: 26px; line-height: 1.2; letter-spacing: -.02em; margin: 6px 0; } .all a:hover h2 { color: var(--blue); } .all p, small { color: var(--soft); } small { font-size: 15px; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; }
+  .all { margin-top: 36px; } .all a { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 24px; align-items: start; padding: 24px 0; border-top: 1px solid var(--line); } .all img { width: 100%; height: auto; border-radius: 14px; } .all h2 { font-size: 24px; line-height: 1.2; letter-spacing: -.02em; margin: 6px 0; } .all a:hover h2 { color: var(--blue); } .all p, small { color: var(--soft); } small { font-size: 15px; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; }
   .none { background: var(--tile); border-radius: 22px; padding: 28px; margin-top: 36px; } .none p { margin: 6px 0 18px; color: var(--soft); } .none .btn { margin: 0 6px 8px 0; }
+  @media (max-width: 640px) { .all a { grid-template-columns: minmax(0, 1fr); gap: 14px; } }
 </style>
