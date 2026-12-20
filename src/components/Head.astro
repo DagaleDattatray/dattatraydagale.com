@@ -10,7 +10,8 @@ const image = new URL(cover, Astro.site);
 <title>{full}</title>
 <meta name="description" content={description}>
 {noindex ? <meta name="robots" content="noindex"> : <><meta name="robots" content="max-image-preview:large"><link rel="canonical" href={url}></>}
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+{/* PNG, because Google Search doesn't list SVG as a supported icon type. */}
+<link rel="icon" href="/favicon.png" type="image/png" sizes="192x192"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="alternate" type="application/rss+xml" title={name} href="/rss.xml">
 <meta property="og:type" content={type}>
 <meta property="og:site_name" content={name}>

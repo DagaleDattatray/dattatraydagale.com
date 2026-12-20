@@ -17,10 +17,13 @@ const top = new Set([feed.find(i => i.type === 'Article')?.url, ...(await getLat
 const start = new Set(feed.filter(i => !top.has(i.url)).slice(0, SHOW));
 const counts = Object.entries(topics).map(([id, name]) => ({ id, name, n: feed.filter(i => i.topic === id).length })).filter(c => c.n);
 const most = Math.max(...counts.map(c => c.n));
-const person = { '@context': 'https://schema.org', '@type': 'Person', name: 'Dattatray Dagale', url: Astro.site, image: new URL('/portrait.jpg', Astro.site), jobTitle: 'Data Analyst', sameAs: [links.youtube, links.instagram, links.linkedin, links.x, links.github] };
+// The name and details Google can use for this site in search results.
+const about = 'Dattatray Dagale is a data analyst from Kalyan, India, who writes, teaches and makes videos about data, money and work. Articles, courses and free tools.';
+const site = { '@type': 'WebSite', name: 'Dattatray Dagale', alternateName: ['Dattatray', 'dattatraydagale.com'], url: Astro.site, description: about };
+const person = { '@type': 'Person', name: 'Dattatray Dagale', url: Astro.site, image: new URL('/portrait.jpg', Astro.site), jobTitle: 'Data Analyst', description: about, sameAs: [links.youtube, links.instagram, links.linkedin, links.x, links.github] };
 ---
-<Base over description="Dattatray Dagale uses data and economics to help people in India make better decisions about money, work and building things online.">
-  <script is:inline slot="head" type="application/ld+json" set:html={JSON.stringify(person)} />
+<Base over description={about}>
+  <script is:inline slot="head" type="application/ld+json" set:html={JSON.stringify({ '@context': 'https://schema.org', '@graph': [site, person] })} />
   <Numbers />
   <Latest />
   <Calculator />
