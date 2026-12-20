@@ -28,6 +28,11 @@ The list is `src/data/downloads.json`. Put the file in `public/downloads` and a 
 
 The projects are in `src/data/work.json`, and the first one is shown biggest. Put a picture in `src/assets/work` with the same name as the project's `id`, or leave it out and give the project `words` to show instead.
 
+## The Services page
+
+The words are in `src/data/services.json`. To show a price, type it between the quotes after `price`, for example `"From ₹2,000"`. Leave it empty to hide it. To add a service, copy one and change it, then update "two kinds of work" in `src/pages/services.astro`, where the steps and rules are too.
+The messy sheet is `src/lib/tidy.js`. Its orders are made up, and the totals are worked out each time the site is built.
+
 ## The resume
 
 Edit `src/data/resume.json`, then run `sh scripts/resume/make-pdf.sh` so the PDF matches the page. Check that the PDF is still one page. Never add a phone number or home address, because the file is public.

@@ -1,0 +1,111 @@
+---
+// A messy sheet that gets cleaned one problem at a time. The orders and the clean-up itself are in src/lib/tidy.js.
+import { cities, found, rows, sheetAt, total } from '../lib/tidy.js';
+const rupees = n => n.toLocaleString('en-IN');
+// Total sales, then each city, after every step. The last step only marks the gap, so its numbers stay the same.
+const totals = [0, 1, 2, 3, 4, 4].map(step => [total(sheetAt(step)), ...cities.map(c => total(sheetAt(step), c))]);
+const most = Math.max(...totals.flatMap(t => t.slice(1)));
+const counted = sheetAt(0).filter(r => typeof r[3] === 'number').length;
+const repeat = rows.find(r => r.repeat).clean;
+const fixes = [
+  [`Dates written ${found.dates} ways`, "So they don't sort in the right order."],
+  [`${cities[0]} written ${found.spellings} ways`, 'So Bombay is counted as another city.'],
+  [`${found.texts} amounts saved as text`, 'So Excel skips them when it adds up.'],
+  [`${found.repeats} order entered twice`, 'So its money would be counted twice.'],
+  [`${found.gaps} amount missing`, "I'd ask you for it. I wouldn't guess."],
+];
+const says = [
+  `Excel counts only ${counted} of these ${rows.length} rows. It skips the amounts saved as text.`,
+  'The dates match now. The total is still wrong.',
+  'The cities match now. The total is still wrong.',
+  `Every amount counts now, but order ${repeat.order} is in here twice.`,
+  `The repeat is gone, so ₹${rupees(repeat.amount)} comes off the total.`,
+  'This is right for the amounts we have. One is still missing.',
+];
+---
+<div class="panel" id="tidy">
+  <h3>Excel says ₹{rupees(totals[0][0])}. It should be ₹{rupees(totals[4][0])}.</h3>
+  <p class="made-up">The orders are made up. The mistakes are common ones.</p>
+  <div class="cols">
+    <table>
+      <caption>A small sheet of orders</caption>
+      <thead>
+        <tr class="abc" aria-hidden="true"><td class="n"></td><td>A</td><td>B</td><td>C</td><td>D</td></tr>
+        <tr><td class="n row" aria-hidden="true"></td><th scope="col">Order</th><th scope="col">Date</th><th scope="col">City</th><th scope="col">Amount</th></tr>
+      </thead>
+      <tbody>
+        {rows.map(({ raw, clean, repeat, twin }, i) => <tr class:list={[`c${cities.indexOf(clean.city)}`, { repeat, twin }]} style={`--i:${i}`}>
+          <td class="n row" aria-hidden="true"></td><td>{raw.order}</td>
+          <td class="date fix"><span class="old">{raw.date}</span><span class="new">{clean.date}</span></td>
+          {raw.city === clean.city ? <td>{raw.city}</td> : <td class="city fix"><span class="old">{raw.city}</span><span class="new">{clean.city}</span></td>}
+          {clean.amount === null ? <td class="gap"><b>Missing</b></td> : typeof raw.amount === 'number' ? <td class="num">{raw.amount}</td> : <td class="amount fix"><span class="old">{raw.amount}</span><span class="new">{rupees(clean.amount)}</span></td>}
+        </tr>)}
+        <tr class="blank" aria-hidden="true"><td class="n row"></td><td></td><td></td><td></td><td></td></tr>
+      </tbody>
+    </table>
+    <div class="report">
+      <p class="sum"><span>Total sales</span><code>=SUM(D2:D{rows.length + 1})</code><b>₹<span data-n>{rupees(totals[0][0])}</span></b></p>
+      <dl>{cities.map((c, i) => <div><dt>{c}</dt><dd><i style={`--w:${totals[0][i + 1] / most}`}></i><span data-n>{rupees(totals[0][i + 1])}</span>{rows.some(r => r.clean.city === c && r.clean.amount === null) && <small>+ 1 missing</small>}</dd></div>)}</dl>
+      <p class="say" aria-live="polite">{says[0]}</p>
+      <button class="btn" type="button" hidden>Clean it up</button>
+    </div>
+  </div>
+  <ul>{fixes.map(([what, why], i) => <li><i aria-hidden="true">{i === 4 ? '?' : <svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>}</i><div><b>{what}</b><p>{why}</p></div></li>)}</ul>
+</div>
+
+<script define:vars={{ totals, says, most }}>
+  const root = document.getElementById('tidy'), button = root.querySelector('button'), say = root.querySelector('.say');
+  const nums = [...root.querySelectorAll('[data-n]')], bars = [...root.querySelectorAll('dd i')], below = [...root.querySelectorAll('.repeat ~ tr')];
+  const still = matchMedia('(prefers-reduced-motion: reduce)'), last = says.length - 1, pause = [0, 900, 900, 2200, 1300];
+  let step = 0, timer, frame;
+  function show(next, move) {
+    const from = nums.map(n => +n.textContent.replace(/,/g, '')), to = totals[next], start = performance.now();
+    cancelAnimationFrame(frame);
+    (function count(now) {
+      const t = move ? Math.min(1, Math.max(0, now - start) / 600) : 1, done = 1 - (1 - t) ** 3;
+      nums.forEach((n, i) => { n.textContent = Math.round(from[i] + (to[i] - from[i]) * done).toLocaleString('en-IN'); });
+      if (t < 1) frame = requestAnimationFrame(count);
+    })(start);
+    bars.forEach((b, i) => b.style.setProperty('--w', to[i + 1] / most));
+    for (let i = 1; i <= last; i++) root.classList.toggle('s' + i, i <= next);
+    if (move && next === 4) below.forEach(r => r.animate([{ transform: `translateY(${r.offsetHeight}px)` }, { transform: 'none' }], { duration: 450, easing: 'cubic-bezier(.2, .7, .2, 1)' }));
+    say.textContent = says[next];
+    step = next;
+    button.textContent = step === last ? 'Show the original' : step ? 'Skip to the end' : 'Clean it up';
+  }
+  function run() { show(step + 1, true); if (step < last) timer = setTimeout(run, pause[step]); }
+  button.hidden = false;
+  button.onclick = () => {
+    clearTimeout(timer);
+    if (step === last) show(0);
+    else if (step || still.matches) show(last);
+    else run();
+  };
+</script>
+
+<style>
+  h3 { font-size: clamp(30px, 4vw, 56px); line-height: 1.05; font-weight: 800; letter-spacing: -.035em; text-wrap: balance; } .made-up { font-size: 18px; margin-top: 12px; }
+  .cols { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 14px; margin-top: clamp(24px, 3vw, 40px); align-items: stretch; }
+  table { width: 100%; height: 100%; table-layout: fixed; border-spacing: 0; background: #fff; color: var(--ink); border-radius: 14px; overflow: hidden; counter-reset: row; font-variant-numeric: tabular-nums; } caption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  th, td { height: 38px; padding: 0 10px; border: 0 solid var(--line); border-width: 1px 0 0 1px; text-align: left; font-weight: 500; white-space: nowrap; } th { font-weight: 700; } tr > :first-child { border-left: 0; } .abc td { border-top: 0; height: 28px; }
+  .abc td:nth-child(2) { width: 17%; } .abc td:nth-child(3) { width: 28%; } .n { width: 40px; } .n, .abc td { background: var(--tile); color: var(--soft); font-size: 13px; font-weight: 500; text-align: center; padding: 0; } .row { counter-increment: row; } .row::before { content: counter(row); }
+  .num, .amount .new, .gap { text-align: right; } .new, .gap b, .blank { display: none; } .gap b { font-weight: 700; }
+  .s1 .date .new, .s2 .city .new, .s3 .amount .new { display: block; } .s1 .date .old, .s2 .city .old, .s3 .amount .old, .s4 .repeat { display: none; } .s4 .blank { display: table-row; } .s5 .gap b { display: inline; }
+  .s1 .date, .s2 .city, .s3 .amount { background: #FFF5CC; } .s3:not(.s4) .twin td:not(.n), .s5 .gap { background: var(--yellow); }
+  .report { background: #fff; color: var(--ink); border-radius: 14px; padding: clamp(20px, 2.2vw, 30px); display: flex; flex-direction: column; gap: 20px; }
+  .sum { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; font-weight: 600; } .sum code { font-size: 14px; font-weight: 400; color: var(--soft); } .sum b { flex: 1 0 100%; font-size: clamp(54px, 6vw, 84px); line-height: 1.05; font-weight: 800; letter-spacing: -.045em; }
+  dl { margin: 0; display: grid; gap: 10px; } dl div { display: grid; grid-template-columns: 70px minmax(0, 1fr); align-items: center; } dt { font-weight: 500; } dd { margin: 0; display: flex; align-items: center; gap: 8px; min-height: 22px; font-weight: 600; white-space: nowrap; } dd i { flex: none; width: calc((100% - 58px) * var(--w)); height: 20px; border-radius: 0 4px 4px 0; background: var(--blue); } dd small { font-size: 14px; font-weight: 500; color: var(--soft); visibility: hidden; } .s5 dd small { visibility: visible; }
+  .say { min-height: 3em; margin-top: auto; } .btn { border: 0; background: var(--blue); align-self: flex-start; min-width: 12em; min-height: 48px; } .btn:hover { background: var(--ink); } .btn[hidden] { display: none; } .report .btn:focus-visible { outline-color: var(--ink); }
+  ul { list-style: none; margin: clamp(22px, 2.6vw, 34px) 0 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 20px; } li { line-height: 1.35; } li b { display: block; font-weight: 700; font-size: 17px; } li p { margin-top: 4px; font-size: 15px; }
+  li i { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; box-shadow: inset 0 0 0 3px var(--dim); margin-bottom: 12px; font-style: normal; font-weight: 800; font-size: 18px; color: transparent; } svg { width: 20px; fill: none; stroke: currentColor; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; }
+  .s1 li:nth-child(1) i, .s2 li:nth-child(2) i, .s3 li:nth-child(3) i, .s4 li:nth-child(4) i, .s5 li:nth-child(5) i { background: var(--yellow); color: var(--ink); box-shadow: none; }
+  .panel:has(dl div:nth-child(1):hover) .c0 td:not(.n), .panel:has(dl div:nth-child(2):hover) .c1 td:not(.n), .panel:has(dl div:nth-child(3):hover) .c2 td:not(.n) { background: #DCE1FF; }
+  @media (prefers-reduced-motion: no-preference) {
+    dd i { transition: width .6s cubic-bezier(.2, .7, .2, 1); } .twin td { transition: background .3s; } li i { transition: background .3s, color .3s; }
+    .s1 .date, .s2 .city, .s3 .amount { animation: settle .6s calc(var(--i) * 50ms) backwards; }
+  }
+  @keyframes settle { from { background: var(--yellow); } }
+  @media (max-width: 1000px) { .cols { grid-template-columns: minmax(0, 1fr); } ul { grid-template-columns: minmax(0, 1fr); gap: 16px; } li { display: flex; gap: 14px; } li i { flex: none; margin: 0; } }
+  @media (max-width: 560px) { .panel { padding: 26px 12px 24px; } h3, .made-up, ul { margin-inline: 10px; } .made-up { font-size: 17px; } th, td { height: 34px; padding: 0 6px; font-size: 14px; } .n { width: 22px; font-size: 12px; } .abc td:nth-child(2) { width: 15%; } .abc td:nth-child(3) { width: 34%; } .btn { align-self: stretch; } }
+  @media (max-width: 360px) { .panel { padding-inline: 6px; } th, td { padding: 0 4px; font-size: 13px; } .n { width: 18px; } .abc td:nth-child(2) { width: 14.8%; } }
+</style>

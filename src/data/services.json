@@ -1,0 +1,38 @@
+[
+  {
+    "id": "excel",
+    "title": "Fix your Excel files and reports",
+    "jump": "Excel files and reports",
+    "for": "For files that don't match, totals you don't trust and reports someone rebuilds by hand every month.",
+    "price": "",
+    "lists": [
+      ["What I do", ["Clean up and combine files that don't match", "Build a report that updates when you add new data", "Check every total against your original files"]],
+      ["What you get", ["The finished file, with your original left as it was", "A one-page guide, so you can run it without me", "A list of anything that looked wrong"]],
+      ["Good to know", ["I use Excel first. If a job needs SQL or Python, I'll tell you why before I start.", "I don't do bookkeeping, tax returns or investment advice."]]
+    ],
+    "email": {
+      "button": "Email me about a file or report",
+      "subject": "Help with Excel or a report",
+      "questions": ["What the file or report is for", "What goes wrong or takes too long", "How often you need it", "When you need it by"],
+      "note": "(Please don't attach private data. A few sample rows with made-up names are enough.)"
+    }
+  },
+  {
+    "id": "blogger",
+    "title": "Set up your Blogger blog",
+    "jump": "A Blogger blog",
+    "for": "For people who want to start writing without working through every setting first.",
+    "price": "",
+    "lists": [
+      ["What you get", ["A finished blog in your own Google account", "A short checklist for each new post", "A copy of the theme, in case you ever need to put it back"]],
+      ["Good to know", ["Google decides who gets AdSense and where a blog shows up in search. I can't promise either.", "Writing the posts isn't included.", "If you want your own web address, you buy it in your name and I connect it."]]
+    ],
+    "diy": ["Want to do it yourself?", "My free video course covers each step, from an empty blog to AdSense.", "Watch the Blogger course", "https://www.youtube.com/@dattatraydagale/playlists"],
+    "email": {
+      "button": "Email me about a blog",
+      "subject": "Help with a Blogger blog",
+      "questions": ["What the blog is about", "Its address, if you already have one", "The language you'll write in", "When you need it by"],
+      "note": "(Please don't send a password. I never need one.)"
+    }
+  }
+]
