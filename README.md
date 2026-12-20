@@ -30,7 +30,7 @@ The projects are in `src/data/work.json`, and the first one is shown biggest. Pu
 
 ## The Services page
 
-The words are in `src/data/services.json`. To show a price, type it between the quotes after `price`, for example `"From ₹2,000"`. Leave it empty to hide it. To add a service, copy one and change it, then update "two kinds of work" in `src/pages/services.astro`, where the steps and rules are too.
+The words are in `src/data/services.json`. Each line in `prices` is the job, the price and the usual time. Use `[]` to show no prices. To add a service, copy one and change it, then update "two kinds of work" in `src/pages/services.astro`, where the steps and rules are too.
 The messy sheet is `src/lib/tidy.js`. Its orders are made up, and the totals are worked out each time the site is built.
 
 ## The resume

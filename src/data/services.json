@@ -4,7 +4,7 @@
     "title": "Fix your Excel files and reports",
     "jump": "Excel files and reports",
     "for": "For files that don't match, totals you don't trust and reports someone rebuilds by hand every month.",
-    "price": "",
+    "prices": [["Clean up one file", "From ₹2,500", "Usually 3 to 5 days"], ["A report that updates with new data", "From ₹6,000", "Usually 7 to 10 days"]],
     "lists": [
       ["What I do", ["Clean up and combine files that don't match", "Build a report that updates when you add new data", "Check every total against your original files"]],
       ["What you get", ["The finished file, with your original left as it was", "A one-page guide, so you can run it without me", "A list of anything that looked wrong"]],
@@ -22,7 +22,7 @@
     "title": "Set up your Blogger blog",
     "jump": "A Blogger blog",
     "for": "For people who want to start writing without working through every setting first.",
-    "price": "",
+    "prices": [["Full blog set-up", "From ₹3,500", "Usually 5 to 7 days"]],
     "lists": [
       ["What you get", ["A finished blog in your own Google account", "A short checklist for each new post", "A copy of the theme, in case you ever need to put it back"]],
       ["Good to know", ["Google decides who gets AdSense and where a blog shows up in search. I can't promise either.", "Writing the posts isn't included.", "If you want your own web address, you buy it in your name and I connect it."]]
