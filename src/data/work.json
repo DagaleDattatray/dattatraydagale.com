@@ -8,6 +8,22 @@
     "link": ["Open the courses", "https://dagaledattatray.github.io/courses.html"]
   },
   {
+    "id": "excel", "title": "Excel file combiner", "when": "Free tool, 2026",
+    "alt": "Three small sheets joining into one, with the words 3 files, 1 sheet",
+    "aim": "Join many Excel files into one sheet without copying, pasting or uploading them.",
+    "did": "I built a tool that matches columns by their heading and does all the work inside your browser.",
+    "now": "Free to use, with no sign-up. Your files never leave your device.",
+    "link": ["Open the tool", "https://tools.dattatraydagale.com/combine-excel-files/"]
+  },
+  {
+    "id": "fde", "title": "Forward Deployed Engineer course", "when": "Video series, 2026",
+    "alt": "Thumbnail of episode 1: The AI job at the customer",
+    "aim": "Explain a new kind of AI job, where the engineer works directly with the customer.",
+    "did": "I follow one example, an AI phone assistant for a hospital, from the first questions to going live.",
+    "now": "The first five episodes are on YouTube.",
+    "link": ["Watch on YouTube", "https://www.youtube.com/@dattatraydagale/playlists"]
+  },
+  {
     "id": "blogger", "title": "Blogger course", "when": "Video series, 2026",
     "alt": "Thumbnail of episode 10: Approved. Now what?",
     "aim": "Take a beginner from an empty blog to AdSense.",

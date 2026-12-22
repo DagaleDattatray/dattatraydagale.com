@@ -5,8 +5,8 @@ import Base from '../layouts/Base.astro';
 import work from '../data/work.json';
 const pictures = import.meta.glob('../assets/work/*.jpg', { import: 'default', eager: true });
 ---
-<Base title="Work" description="Things Dattatray Dagale has made: free data courses, a Blogger video course, this website, a Marathi economics blog and a study of MGNREGA.">
-  <header class="wrap"><h1>Things I've made</h1><p>Courses, videos, writing and research. Most of it is free to use.</p></header>
+<Base title="Work" description="Things Dattatray Dagale has made: free data courses, an Excel tool, two video courses, this website, a Marathi economics blog and a study of MGNREGA.">
+  <header class="wrap"><h1>Things I've made</h1><p>Courses, tools, videos, writing and research. Most of it is free to use.</p></header>
   <div class="wrap list">{work.map((p, i) => <section id={p.id} aria-labelledby={`${p.id}-title`}>
     <div class="pic">{p.words ? <span lang={p.lang} aria-hidden="true">{p.words}</span> : <Image src={pictures[`../assets/work/${p.id}.jpg`]} alt={p.alt} widths={[480, 800, 1280]} sizes={i ? '(max-width: 860px) 100vw, 620px' : '(max-width: 860px) 100vw, 740px'} loading={i ? 'lazy' : 'eager'} />}</div>
     <div class="words">
