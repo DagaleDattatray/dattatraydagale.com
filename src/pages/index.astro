@@ -4,6 +4,7 @@ import Calculator from '../components/Calculator.astro';
 import Words from '../components/Words.astro';
 import Numbers from '../components/Numbers.astro';
 import Latest from '../components/Latest.astro';
+import Tool from '../components/Tool.astro';
 import { courses, links, topics } from '../site.js';
 import { getFeed } from '../lib/feed.js';
 import { formatDate } from '../lib/articles.js';
@@ -26,6 +27,7 @@ const person = { '@type': 'Person', name: 'Dattatray Dagale', url: Astro.site, i
   <script is:inline slot="head" type="application/ld+json" set:html={JSON.stringify({ '@context': 'https://schema.org', '@graph': [site, person] })} />
   <Numbers />
   <Latest />
+  <Tool />
   <Calculator />
   <div class="wrap grid" id="dash">
     <section class="t topics">

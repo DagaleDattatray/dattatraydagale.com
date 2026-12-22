@@ -5,6 +5,7 @@ import Head from '../components/Head.astro';
 import { links } from '../site.js';
 const at = Astro.url.pathname;
 const nav = [['Work', '/work/'], ['Articles', '/articles/'], ['Automation', '/automation/'], ['Services', '/services/'], ['Courses', links.courses], ['YouTube', links.youtube], ['About', '/about/'], ['Contact', '/contact/']];
+const here = href => href.startsWith('/') && at.startsWith(href) ? 'page' : undefined;
 ---
 <!doctype html>
 <html lang="en">
@@ -13,7 +14,8 @@ const nav = [['Work', '/work/'], ['Articles', '/articles/'], ['Automation', '/au
     <a class="skip" href="#main">Skip to content</a>
     <header class:list={["top", { over: Astro.props.over }]}><div class="wrap">
       <a class="name" href="/">Dattatray Dagale</a>
-      <nav aria-label="Main">{nav.map(([name, href]) => <a href={href} class={['Services', 'Courses', 'YouTube'].includes(name) ? `wide ${name}` : undefined} aria-current={href.startsWith('/') && at.startsWith(href) ? 'page' : undefined}>{name}</a>)}</nav>
+      <nav aria-label="Main">{nav.map(([name, href]) => <a href={href} aria-current={here(href)}>{name}</a>)}</nav>
+      <details class="menu"><summary>Menu</summary><nav aria-label="Main menu">{nav.map(([name, href]) => <a href={href} aria-current={here(href)}>{name}</a>)}</nav></details>
     </div></header>
     <main id="main"><slot /></main>
     <footer class="wrap">
@@ -22,6 +24,12 @@ const nav = [['Work', '/work/'], ['Articles', '/articles/'], ['Automation', '/au
         <a href={links.youtube}>YouTube</a><a href={links.instagram}>Instagram</a><a href={links.linkedin}>LinkedIn</a><a href={links.x}>X</a><a href={links.github}>GitHub</a><a href="/services/">Services</a><a href="/resume/">Resume</a><a href="/now/">Now</a><a href="https://tools.dattatraydagale.com/">Free tools</a><a href="/downloads/">Free downloads</a><a href="/desktop/">Desktop version</a><a href="/rss.xml">RSS</a><a href="/privacy/">Privacy</a>
       </nav>
     </footer>
+    <script>
+      // The phone menu closes when you press Escape or tap anywhere else.
+      const menu = document.querySelector<HTMLDetailsElement>('.menu')!;
+      document.addEventListener('click', e => { if (!menu.contains(e.target as Node)) menu.open = false; });
+      document.addEventListener('keydown', e => { if (e.key === 'Escape' && menu.open) { menu.open = false; menu.querySelector('summary')!.focus(); } });
+    </script>
   </body>
 </html>
 <style>
@@ -31,6 +39,12 @@ const nav = [['Work', '/work/'], ['Articles', '/articles/'], ['Automation', '/au
   nav a:hover { color: var(--blue); } nav a[aria-current] { color: var(--blue); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 7px; }
   .over { position: absolute; inset: 0 0 auto; z-index: 2; color: #fff; } .over nav a:hover { color: var(--yellow); } .over :focus-visible { outline-color: var(--yellow); }
   footer { gap: 4px 24px; padding-block: 20px 28px; color: var(--soft); font-size: 15px; } footer nav { justify-content: flex-start; gap: 0 20px; }
-  @media (max-width: 860px) { .top .YouTube { display: none; } }
-  @media (max-width: 640px) { .top nav { gap: 0 clamp(8px, 3.4vw, 16px); font-size: clamp(13.5px, 4vw, 15px); } .top .wide { display: none; } }
+  .menu { display: none; }
+  @media (max-width: 860px) {
+    .top .wrap { position: relative; } .top .wrap > nav { display: none; } .menu { display: block; }
+    summary { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 16px; border-radius: 12px; background: var(--ink); color: #fff; font-weight: 600; cursor: pointer; list-style: none; } summary::-webkit-details-marker { display: none; }
+    summary::after { content: ''; width: 9px; height: 9px; margin-top: -4px; border: solid; border-width: 0 2px 2px 0; transform: rotate(45deg); } [open] summary::after { margin-top: 5px; transform: rotate(225deg); } .over summary { background: #fff; color: var(--ink); }
+    .menu nav { position: absolute; z-index: 5; top: calc(100% - 6px); left: 0; right: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; padding: 10px 20px; background: #fff; color: var(--ink); border-radius: 18px; box-shadow: 0 12px 40px rgb(18 22 41 / .28); }
+    .menu nav a { min-height: 52px; font-size: 18px; font-weight: 600; } .menu nav a:hover { color: var(--blue); } .menu :focus-visible { outline-color: var(--blue); }
+  }
 </style>

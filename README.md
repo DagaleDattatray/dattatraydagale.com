@@ -49,7 +49,7 @@ Edit `src/site.js`.
 
 ## Publishing
 Each push to `main` rebuilds the site. It also rebuilds every morning to pick up new YouTube videos. GitHub may pause that daily run if the repository has no activity for 60 days. You can switch it back on from the Actions tab.
-If YouTube can't be reached, the site uses the list in `src/data/videos.json`.
+If YouTube won't answer, the build tries again for about a minute, then uses the list in `src/data/videos.json`. Run `npm run videos` on your Mac before you publish to refresh that list. If the newest saved video is over a week old and YouTube still won't answer, the site is published as usual but the run is marked as failed, so GitHub can email you.
 
 ## The opening animation
 
@@ -57,7 +57,7 @@ The home page opens with numbers that turn into a table, a chart and your portra
 
 The About page has an animated timeline. Its words, dates and awards are in `src/data/story.json`, oldest first. To add a step, copy one and change it. `icon` can be book, speech, play, pen, cap, rupee, bars, star or site.
 
-On the home page, right after the animation, "My latest work" shows your newest published article and three newest videos. It updates itself each time the site is built. A topic with nothing in it stays hidden until you publish something for it.
+On the home page, right after the animation, "My latest work" shows your newest published article and three newest videos. The Excel tool below it is in `src/components/Tool.astro`. It updates itself each time the site is built. A topic with nothing in it stays hidden until you publish something for it.
 
 The portrait is stored as numbers in `src/data/portrait-numbers.json`. Changing it needs a new photo, a cut-out mask of it, and `node scripts/portrait-numbers.mjs mask.png`.
 

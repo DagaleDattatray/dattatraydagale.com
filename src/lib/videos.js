@@ -1,8 +1,7 @@
 import sharp from 'sharp';
-import { youtubeChannelId } from '../site.js';
+import { appendFileSync } from 'node:fs';
+import { askYouTube } from './youtube.js';
 import saved from '../data/videos.json';
-
-const text = s => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
 
 // Chooses a topic from the words in a video's title.
 export function topicOf(title) {
@@ -12,29 +11,19 @@ export function topicOf(title) {
   return 'online';
 }
 
-function parse(xml) {
-  return [...xml.matchAll(/<entry>([\s\S]*?)<\/entry>/g)].map(([, e]) => ({
-    title: text(e.match(/<title>(.*?)<\/title>/)[1]).replace(/\s*#shorts\b/i, ''),
-    url: 'https://www.youtube.com/watch?v=' + e.match(/<yt:videoId>([\w-]+)</)[1],
-    date: e.match(/<published>(.*?)</)[1],
+let cache;
+// Reads the newest videos when the site is built. If YouTube won't answer, it uses the saved list.
+export function getVideos() {
+  return (cache ??= askYouTube({ waits: process.env.CI ? [0, 5, 15, 30] : [0] }).catch(err => {
+    useSaved(err);
+    return saved.slice(0, 15);
   }));
 }
-
-let cache;
-// Reads the newest videos when the site is built. If YouTube can't be reached, it uses the saved list.
-export function getVideos() {
-  return (cache ??= (async () => {
-    try {
-      const res = await fetch(`https://www.youtube.com/feeds/videos.xml?channel_id=${youtubeChannelId}`, { signal: AbortSignal.timeout(10000) });
-      if (!res.ok) throw new Error(`YouTube answered ${res.status}`);
-      const list = parse(await res.text());
-      if (!list.length) throw new Error('the feed was empty');
-      return list;
-    } catch (err) {
-      console.warn(`[videos] Using the saved list: ${err.message}`);
-      return saved;
-    }
-  })());
+// GitHub shows the warning on the build. After a week without a newer video, it also marks the run as failed, so you get an email.
+function useSaved(err) {
+  const day = saved[0].date.slice(0, 10), old = Date.now() - Date.parse(saved[0].date) > 7 * 864e5;
+  console.warn(`${process.env.GITHUB_ACTIONS ? '::warning title=Old video list::' : '[videos] '}Using the saved list, newest ${day}: ${err.message}`);
+  if (old && process.env.GITHUB_ENV) appendFileSync(process.env.GITHUB_ENV, `OLD_VIDEOS=${day}\n`);
 }
 
 const pictures = new Map();
